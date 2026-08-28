@@ -6,7 +6,7 @@ Infrastructure, service, deployment, or configuration operations are involved.
 
 ## load with
 
-Load `debug.md` for incidents and `ponytail.md` only for authorized configuration changes.
+Load `debugging.md` for incidents.
 
 ## rules
 

@@ -6,7 +6,7 @@ Backend code, contracts, persistence, events, runtime work, or backend tests are
 
 ## load with
 
-Load the matching task scope and `test.md` for a change; use `plan.md` before an unassigned mutation.
+Load the matching task scope and `testing.md` for a change; use `plan.md` before an unassigned mutation.
 
 ## rules
 

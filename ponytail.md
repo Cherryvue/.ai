@@ -2,11 +2,11 @@
 
 ## load when
 
-Any repository change.
+Implementing or designing a code change. Never load or apply this scope when modifying the `.ai/` package.
 
 ## load with
 
-`test.md` and matching technical scope.
+`testing.md` and matching technical scope.
 
 ## rules
 

@@ -4,7 +4,7 @@ This is the selected instruction package after user and platform instructions. N
 
 ## Bootstrap and precedence
 
-Before task work, load the applicable platform-discovered instruction chain, then read this file and all of `project.md`. Platform and explicit user instructions win over this package. Within this package, this file governs operation; `project.md` governs evidence and discovery; technical scopes govern their subject; `test.md` governs validation; and `plan.md` governs plan structure. A lower rule never silently overrides a higher rule.
+Before task work, load the applicable platform-discovered instruction chain, then read this file and all of `project.md`. Platform and explicit user instructions win over this package. Within this package, this file governs operation; `project.md` governs evidence and discovery; technical scopes govern their subject; `testing.md` governs validation; and `plan.md` governs plan structure. A lower rule never silently overrides a higher rule.
 
 Verify required paths and authority before acting. Missing instructions, conflicting evidence, unavailable required roles, unclear authority, concurrent target edits, or an unresolved material decision are stop conditions. Read a governing document completely when it says so; otherwise search headings first and read the narrowest relevant range.
 
@@ -15,7 +15,7 @@ Load every directly matching row and no unrelated scope. These selected files ar
 | Task kind                                              | Scope              |
 | ------------------------------------------------------ | ------------------ |
 | planning or plan revision                              | `plan.md`          |
-| implementing or designing a mutation                   | `ponytail.md`      |
+| implementing or designing a code change                | `ponytail.md`      |
 | tests or validation planned, reviewed, changed, or run | `testing.md`       |
 | diagnosis                                              | `debugging.md`     |
 | review or audit                                        | `review.md`        |
@@ -23,7 +23,7 @@ Load every directly matching row and no unrelated scope. These selected files ar
 | backend code, contracts, persistence, events, or tests | `backend_arch.md`  |
 | frontend UI, routes, user flows, or tests              | `frontend_arch.md` |
 
-Import both technical scopes only for genuine cross-cutting work. A repository mutation normally imports `ponytail.md`, `test.md`, and its matching technical scope. Planning is read-only. For a repository change, use sequential planner then implementer unless the controller already assigned a stage; assigned agents perform only their stage and the coordinator does not edit.
+Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. For a repository change, use sequential planner then implementer unless the controller already assigned a stage; assigned agents perform only their stage and the coordinator does not edit.
 
 ## Context and tools
 

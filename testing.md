@@ -6,7 +6,7 @@ Tests or validation are planned, reviewed, changed, or run.
 
 ## load with
 
-Load the matching technical scope and `ponytail.md` for repository changes.
+Load the matching technical scope. Load `ponytail.md` for code changes, except when modifying the `.ai/` package.
 
 ## rules
 
