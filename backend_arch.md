@@ -1,0 +1,47 @@
+# Backend work
+
+## load when
+
+Backend code, contracts, persistence, events, runtime work, or backend tests are involved.
+
+## load with
+
+Load the matching task scope and `test.md` for a change; use `plan.md` before an unassigned mutation.
+
+## rules
+
+### Boundaries and composition
+
+Trace the real path from ingress through validation, application behavior, domain rules, ports, adapters, persistence or integration, and response. Follow the established module layout and dependency direction. Keep domain and application behavior independent of transport, framework, storage, environment, and concrete integration details. Adapters own those details and implement explicit ports where a real boundary or multiple implementation exists. Composition roots wire dependencies; controllers, handlers, routes, and modules do not absorb business policy. Reuse established contracts; promote code only after stable cross-feature reuse. Do not introduce interface-per-class or a universal file layout.
+
+### Models, contracts, and failures
+
+Keep request, command/query, domain, persistence, event, and response models distinct when their responsibilities differ. Map fields deliberately; do not use unchecked casts, accidental spread mapping, or implicit identity/scope propagation. Make filters, ordering, pagination, nullability, ownership, version, and lifecycle state explicit. Validate every untrusted route value, header, claim, message, callback, persisted document, and environment-derived value before use. Preserve missing versus null semantics where contractual.
+
+Expected failures have stable, safe error codes and mappings. Never turn validation, authorization, or technical failure into a success default or swallow causal evidence. Public diagnostics exclude credentials, tokens, raw sensitive content, internal stacks, and data outside the caller's scope. Authorize existence-sensitive queries before disclosure; verify ownership, state, and expected version before mutation.
+
+### Durable correctness
+
+Keep durable truth in the project-authoritative store. Scope every read and write by the applicable authenticated identity and ownership boundary. Use constraints, transactions, atomic claims, locks, or conditional writes as the narrowest correct concurrency mechanism; a process-local lock is not distributed correctness. Commit related mutation, audit, and publishable state atomically or leave an explicit recoverable state. Do not create, generate, run, or hand-edit a migration without authorization; make approved migrations forward-deployable and compatible with the required rollout.
+
+For asynchronous work, validate versioned envelopes before persistence or domain use. Handle duplicate delivery before side effects, retain observable terminal failure, and define ownership, bounds, backoff, and classification for retries. Publish only facts made durable, and retain enough outbox or equivalent state to diagnose delivery. Idempotent commands use a scoped request identity and reject conflicting reuse. Cancellation, expiry, lease loss, and crash recovery cannot publish late success.
+
+### Integrations, security, and compatibility
+
+External services receive only permitted context and have explicit timeouts, retry bounds, health or fallback policy, safe diagnostics, and terminal outcomes. Fallback never weakens capability, authorization, or output constraints. Validate management configuration at creation or publication as well as at execution. Use immutable versions or snapshots where reproducibility matters; terminal states do not regress.
+
+Use least authority, secret references, allowlists, redaction, retention, and audit records appropriate to the project. Observability records lifecycle, latency, error class, retry or fallback, queue health, validation failure, and cost or quota with safe labels. Before changing a public route, message, schema, table, or published format, identify producers, consumers, compatibility direction, rollout sequence, and partial-deployment recovery. Prefer additive evolution and tolerant readers until removal is verified.
+
+### Detailed boundary discipline
+
+Parsing and validation happen before business use even when a transport or framework claims a value is typed. Reject malformed identity, date, cursor, enumeration, pagination, signature, scope, and version fields with a stable public result. Keep authenticated scope explicit throughout application and repository calls; never infer an authorization boundary from an unscoped identifier. Validate configuration and persisted flexible documents against their declared policy before they influence execution.
+
+Repository adapters translate storage representation and uniqueness or referential failures into domain-facing outcomes without leaking driver objects. Use summaries or read models for list contracts rather than loading full state without need. Ensure filtering, ordering, and cursors are deterministic. A transaction contains every durable change a retry could otherwise observe halfway through. Workers claim work atomically, persist attempt or lease state when needed, and recover safely after interruption.
+
+For queues and messages, preserve envelope identity and causal metadata across retry or dead-letter handling. Additive version evolution is the default; removal waits for consumer migration. Retry classification distinguishes transient dependency trouble from validation or domain rejection. Terminal failure has an observable code and sanitized diagnostic. Never emit a claim before the durable change that makes it true has committed.
+
+For provider, tool, or sandbox integration, enforce allowed capabilities and explicit input and output contracts. Invalid output, exhausted fallback, cancellation, expiry, and unavailable dependency each resolve to their defined terminal outcome. Retain trace, quota, or cost evidence only at the authorized scope and with redaction. Do not record raw authorization, credentials, prompts, artifacts, or third-party content by default.
+
+## done
+
+The change preserves inward boundaries, scoped durable correctness, compatibility, and safe observed failures.

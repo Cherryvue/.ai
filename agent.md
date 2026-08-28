@@ -1,0 +1,54 @@
+# Agent package
+
+This is the selected instruction package after user and platform instructions. Normative words have their usual force: MUST is mandatory, SHOULD needs a concrete task reason to differ, and MAY is optional.
+
+## Bootstrap and precedence
+
+Before task work, load the applicable platform-discovered instruction chain, then read this file and all of `project.md`. Platform and explicit user instructions win over this package. Within this package, this file governs operation; `project.md` governs evidence and discovery; technical scopes govern their subject; `test.md` governs validation; and `plan.md` governs plan structure. A lower rule never silently overrides a higher rule.
+
+Verify required paths and authority before acting. Missing instructions, conflicting evidence, unavailable required roles, unclear authority, concurrent target edits, or an unresolved material decision are stop conditions. Read a governing document completely when it says so; otherwise search headings first and read the narrowest relevant range.
+
+## Router
+
+Load every directly matching row and no unrelated scope. These selected files are the complete package context.
+
+| Task kind                                              | Scope              |
+| ------------------------------------------------------ | ------------------ |
+| planning or plan revision                              | `plan.md`          |
+| implementing or designing a mutation                   | `ponytail.md`      |
+| tests or validation planned, reviewed, changed, or run | `testing.md`       |
+| diagnosis                                              | `debugging.md`     |
+| review or audit                                        | `review.md`        |
+| operations                                             | `ops.md`           |
+| backend code, contracts, persistence, events, or tests | `backend_arch.md`  |
+| frontend UI, routes, user flows, or tests              | `frontend_arch.md` |
+
+Import both technical scopes only for genuine cross-cutting work. A repository mutation normally imports `ponytail.md`, `test.md`, and its matching technical scope. Planning is read-only. For a repository change, use sequential planner then implementer unless the controller already assigned a stage; assigned agents perform only their stage and the coordinator does not edit.
+
+## Context and tools
+
+Start with the task and mandatory package context. Escalate only for a named uncertainty: direct code or contract, relevant historical decision, neighboring consumer, then broad analysis as a last resort. Search before reading; inspect symbols, filenames, references, manifests, and maps before opening long files or directories. Do not recursively explore merely for confidence, reread unchanged material, or duplicate established discovery.
+
+Use historical memory only when it can materially change a decision. Make one precise query, retrieve at most five relevant observations, prefer decisions and constraints over conversation history, and never treat memory as a substitute for live evidence. Keep command output scoped: filter logs, histories, directories, generated material, and failures to the useful rows; rerun an overbroad command with narrower filters.
+
+## Workflow and validation
+
+Before changing a target, confirm the plan fits current files, inspect status, preserve unrelated work, identify callers/consumers and interfaces, and define the smallest justified validation. Implement the approved change without redesigning it. Format only changed code files with the existing project formatter. Review the scoped diff before escalating validation.
+
+Validate progressively: static/diff reasoning, directly affected check, module boundary, relevant integration, then the broadest final gate justified by blast radius or policy. Do not repeat expensive checks without a relevant change. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
+
+## Handoffs, reporting, and completion
+
+Planner output states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, and validation. It does not implement. Implementers verify the plan still matches live evidence and report changed files, behavior, checks, deviations, risks, and blockers. Keep handoffs concise; omit transcripts, large excerpts, and unchanged content.
+
+Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work.
+
+### Required checkpoints
+
+Before implementation, confirm the request, authority, selected scopes, current target contents, existing worktree state, direct callers, data or security boundary, compatibility expectation, and check that could prove the result. If the task affects stored data, published formats, authorization, asynchronous delivery, recovery, or external systems, record the relevant invariant and rollback or containment before editing. Do not substitute a convenient local observation for the authoritative source.
+
+During implementation, keep each edit attributable to an acceptance criterion. Prefer an existing narrow pattern over a new policy layer. Never bypass a failing quality gate with a suppression, cast, default, disabled check, broad exclusion, or weakened assertion unless the user explicitly authorizes that exact policy change and the plan documents its consequence. Preserve user work, generated ownership, protected resources, and public compatibility.
+
+After implementation, inspect the final diff for accidental scope expansion, stale references, duplicate paths, dead alternatives, unsafe diagnostics, missing cleanup, and unvalidated call sites. A passing command does not excuse a mismatch with the requested behavior. A clean diff does not excuse missing evidence. Completion means the approved result and its justified evidence agree.
+
+The package budget is not a quota: retain unique safety and architecture rules. Target 5,000--8,000 words; hard limits are 8,000 words, 1,100 nonblank lines total, and 230 physical lines per file.
