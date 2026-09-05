@@ -15,6 +15,8 @@ Load every directly matching row and no unrelated scope. These selected files ar
 | Task kind                                              | Scope              |
 | ------------------------------------------------------ | ------------------ |
 | planning or plan revision                              | `plan.md`          |
+| executing an approved plan                             | `plan_execution_rules.md` |
+| completing a repository change                         | `final_simplicity_review.md` |
 | implementing or designing a code change                | `ponytail.md`      |
 | tests or validation planned, reviewed, changed, or run | `testing.md`       |
 | diagnosis                                              | `debugging.md`     |
@@ -52,3 +54,61 @@ During implementation, keep each edit attributable to an acceptance criterion. P
 After implementation, inspect the final diff for accidental scope expansion, stale references, duplicate paths, dead alternatives, unsafe diagnostics, missing cleanup, and unvalidated call sites. A passing command does not excuse a mismatch with the requested behavior. A clean diff does not excuse missing evidence. Completion means the approved result and its justified evidence agree.
 
 The package budget is not a quota: retain unique safety and architecture rules. Target 5,000--8,000 words; hard limits are 8,000 words, 1,100 nonblank lines total, and 230 physical lines per file.
+
+## Stop Condition
+
+Stop implementation immediately when all acceptance criteria are satisfied.
+Do not continue with cleanup, refactoring, optimization, or improvements unless explicitly requested.
+
+# Change Budget
+
+Before implementation estimate:
+
+- files modified;
+- files created;
+- approximate new lines of code;
+- new dependencies;
+- new public abstractions.
+
+Every new file requires justification.
+Every new abstraction requires justification.
+Every new dependency requires justification.
+
+# Repository Inspection
+
+Before implementation:
+
+1. locate the relevant feature;
+2. inspect neighboring implementations;
+3. search for reusable utilities/components/services;
+4. identify repository conventions;
+5. identify the smallest modification point.
+
+Do not create a new abstraction before checking whether an equivalent mechanism already exists.
+
+# HARD CONSTRAINTS
+
+Violation is not allowed.
+
+- Do not modify files outside task scope.
+- Do not add dependencies without explicit permission.
+- Do not change public APIs unless required.
+- Do not implement functionality outside acceptance criteria.
+- Follow the approved plan.
+
+# GUIDELINES
+
+Apply unless there is a concrete reason not to.
+
+- Prefer small functions.
+- Prefer composition.
+- Prefer existing abstractions.
+- Keep naming consistent.
+
+Apply architectural patterns only when they solve a concrete problem present in the current task.
+
+Do not introduce design patterns merely to make the implementation more "architecturally correct".
+
+Do not create an abstraction solely to remove small or incidental duplication.
+
+Prefer small local duplication over an incorrect or premature abstraction.
