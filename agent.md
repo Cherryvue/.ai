@@ -12,18 +12,18 @@ Verify required paths and authority before acting. Missing instructions, conflic
 
 Load every directly matching row and no unrelated scope. These selected files are the complete package context.
 
-| Task kind                                              | Scope              |
-| ------------------------------------------------------ | ------------------ |
-| planning or plan revision                              | `plan.md`          |
-| executing an approved plan                             | `plan_execution_rules.md` |
+| Task kind                                              | Scope                        |
+| ------------------------------------------------------ | ---------------------------- |
+| planning or plan revision                              | `plan.md`                    |
+| executing an approved plan                             | `plan_execution_rules.md`    |
 | completing a repository change                         | `final_simplicity_review.md` |
-| implementing or designing a code change                | `ponytail.md`      |
-| tests or validation planned, reviewed, changed, or run | `testing.md`       |
-| diagnosis                                              | `debugging.md`     |
-| review or audit                                        | `review.md`        |
-| operations                                             | `ops.md`           |
-| backend code, contracts, persistence, events, or tests | `backend_arch.md`  |
-| frontend UI, routes, user flows, or tests              | `frontend_arch.md` |
+| implementing or designing a code change                | `ponytail.md`                |
+| tests or validation planned, reviewed, changed, or run | `testing.md`                 |
+| diagnosis                                              | `debugging.md`               |
+| review or audit                                        | `review.md`                  |
+| operations                                             | `ops.md`                     |
+| backend code, contracts, persistence, events, or tests | `backend_arch.md`            |
+| frontend UI, routes, user flows, or tests              | `frontend_arch.md`           |
 
 Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. For a repository change, use sequential planner then implementer unless the controller already assigned a stage; assigned agents perform only their stage and the coordinator does not edit.
 
@@ -53,7 +53,7 @@ During implementation, keep each edit attributable to an acceptance criterion. P
 
 After implementation, inspect the final diff for accidental scope expansion, stale references, duplicate paths, dead alternatives, unsafe diagnostics, missing cleanup, and unvalidated call sites. A passing command does not excuse a mismatch with the requested behavior. A clean diff does not excuse missing evidence. Completion means the approved result and its justified evidence agree.
 
-The package budget is not a quota: retain unique safety and architecture rules. Target 5,000--8,000 words; hard limits are 8,000 words, 1,100 nonblank lines total, and 230 physical lines per file.
+The package budget is not a quota: retain unique safety and architecture rules. Target 5,000--8,000 words; hard limits are 8,000 words, 1,900 nonblank lines total, and 230 physical lines per file.
 
 ## Stop Condition
 

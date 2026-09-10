@@ -10,6 +10,10 @@ Load the matching task scope and `testing.md` for a change; use `plan.md` before
 
 ## rules
 
+### Naming
+
+Authored backend source, tests, scripts, and their paths MUST NOT contain the case-insensitive substrings `resolve` or `reslover`, including within longer names. Generated output, dependency/vendor names, and required tool configuration keys are exempt.
+
 ### Boundaries and composition
 
 Trace the real path from ingress through validation, application behavior, domain rules, ports, adapters, persistence or integration, and response. Follow the established module layout and dependency direction. Keep domain and application behavior independent of transport, framework, storage, environment, and concrete integration details. Adapters own those details and implement explicit ports where a real boundary or multiple implementation exists. Composition roots wire dependencies; controllers, handlers, routes, and modules do not absorb business policy. Reuse established contracts; promote code only after stable cross-feature reuse. Do not introduce interface-per-class or a universal file layout.
