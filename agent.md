@@ -39,6 +39,12 @@ Before changing a target, confirm the plan fits current files, inspect status, p
 
 Validate progressively: static/diff reasoning, directly affected check, module boundary, relevant integration, then the broadest final gate justified by blast radius or policy. Do not repeat expensive checks without a relevant change. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
 
+### Release preflight
+
+Before any release action, enumerate every release-scoped repository and its owning current worktree. In every in-scope repository, the owning worktree MUST have zero staged, unstaged, and untracked changes, and all release contents, version changes, and manifest changes MUST already be committed in `HEAD`. Verify the intended branch, `HEAD`, and upstream relation for each repository before release.
+
+If any release-scoped owning worktree is dirty, stop and report the exact state. Do not stash, reset, delete, or create incidental unrelated commits to make it clean. Do not bypass this rule by releasing from a clean clone, worktree, or checkout while the owning worktree is dirty. Recheck the same preflight immediately before `publish.sh`, tag creation, package publication, GitHub Release creation, or workflow dispatch. Unrelated dirty repositories outside the release scope MAY remain untouched.
+
 ## Handoffs, reporting, and completion
 
 Planner output states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, and validation. It does not implement. Implementers verify the plan still matches live evidence and report changed files, behavior, checks, deviations, risks, and blockers. Keep handoffs concise; omit transcripts, large excerpts, and unchanged content.
