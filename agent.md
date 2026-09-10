@@ -25,11 +25,21 @@ Load every directly matching row and no unrelated scope. These selected files ar
 | backend code, contracts, persistence, events, or tests | `backend_arch.md`            |
 | frontend UI, routes, user flows, or tests              | `frontend_arch.md`           |
 
-Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. For a repository change, use sequential planner then implementer unless the controller already assigned a stage; assigned agents perform only their stage and the coordinator does not edit.
+Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. Assigned agents perform only their stage and the coordinator does not edit.
+
+## Task sizing and orchestration
+
+Classify a repository change before work. Explicit Plan Mode or a plan-only request stays read-only and uses the compact or full format below.
+
+- **Small/local:** direct implementation without a planner only when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, and no risk flag applies.
+- **Medium:** everything not small/local or large/risky. Use a compact planner then implementer. Request planner reasoning `low`; fall back to `medium` only when `low` is unavailable and `medium` is supported. A host-pinned custom role is authoritative and cannot be overridden locally; report that limit once rather than working around it.
+- **Large/risky:** use the full sequential planner then implementer path for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture.
+
+Risk flags override apparent simplicity. Ambiguous classification defaults to large/risky. Planners start in the user-indicated package and inspect outside it only for a directly required instruction, contract, producer, or consumer; record each exception in the handoff.
 
 ## Context and tools
 
-Start with the task and mandatory package context. Escalate only for a named uncertainty: direct code or contract, relevant historical decision, neighboring consumer, then broad analysis as a last resort. Search before reading; inspect symbols, filenames, references, manifests, and maps before opening long files or directories. Do not recursively explore merely for confidence, reread unchanged material, or duplicate established discovery.
+Start with the task and mandatory package context. Escalate only for a named uncertainty: direct code or contract, relevant historical decision, neighboring consumer, then broad analysis as a last resort. Search before reading; inspect symbols, filenames, references, manifests, and maps before opening long files or directories. Do not recursively explore merely for confidence, reread unchanged material, or duplicate established discovery. A planner's evidence map must name the exact paths and symbols needed by the implementer.
 
 Use historical memory only when it can materially change a decision. Make one precise query, retrieve at most five relevant observations, prefer decisions and constraints over conversation history, and never treat memory as a substitute for live evidence. Keep command output scoped: filter logs, histories, directories, generated material, and failures to the useful rows; rerun an overbroad command with narrower filters.
 
@@ -47,13 +57,13 @@ If any release-scoped owning worktree is dirty, stop and report the exact state.
 
 ## Handoffs, reporting, and completion
 
-Planner output states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, and validation. It does not implement. Implementers verify the plan still matches live evidence and report changed files, behavior, checks, deviations, risks, and blockers. Keep handoffs concise; omit transcripts, large excerpts, and unchanged content.
+Planner output states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, validation, and an evidence map. It does not implement. Implementers reuse that handoff, rechecking worktree status and referenced targets only. Broad rediscovery is allowed only when the referenced evidence is missing, changed, or contradicted by live state. Implementers report changed files, behavior, checks, deviations, risks, and blockers. Keep handoffs concise; omit transcripts, large excerpts, and unchanged content.
 
 Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work.
 
 ### Required checkpoints
 
-Before implementation, confirm the request, authority, selected scopes, current target contents, existing worktree state, direct callers, data or security boundary, compatibility expectation, and check that could prove the result. If the task affects stored data, published formats, authorization, asynchronous delivery, recovery, or external systems, record the relevant invariant and rollback or containment before editing. Do not substitute a convenient local observation for the authoritative source.
+Before implementation, confirm the request, authority, selected scopes, current referenced target contents, existing worktree state, direct callers, data or security boundary, compatibility expectation, and check that could prove the result. Reuse the planner's evidence map instead of repeating broad discovery. If the task affects stored data, published formats, authorization, asynchronous delivery, recovery, or external systems, record the relevant invariant and rollback or containment before editing. Do not substitute a convenient local observation for the authoritative source.
 
 During implementation, keep each edit attributable to an acceptance criterion. Prefer an existing narrow pattern over a new policy layer. Never bypass a failing quality gate with a suppression, cast, default, disabled check, broad exclusion, or weakened assertion unless the user explicitly authorizes that exact policy change and the plan documents its consequence. Preserve user work, generated ownership, protected resources, and public compatibility.
 
