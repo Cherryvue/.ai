@@ -14,9 +14,15 @@ Load the matching task scope and `testing.md` for a change; use `plan.md` before
 
 Authored backend source, tests, scripts, and paths MUST NOT contain the case-insensitive typo `reslover`, including within longer names. Generated output, dependency/vendor names, and required tool configuration keys are exempt.
 
+### Source layout
+
+Imports form one contiguous block at the start of a source file and MUST be followed by exactly one blank line before the first declaration. Class constructors and methods MUST be separated by one blank line, as must consecutive methods. When a declaration has two or more decorators, every decorator MUST be on its own line directly above that declaration; inline decorator sequences are forbidden.
+
 ### Boundaries and composition
 
 Trace the real path from ingress through validation, application behavior, domain rules, ports, adapters, persistence or integration, and response. Follow the established module layout and dependency direction. Keep domain and application behavior independent of transport, framework, storage, environment, and concrete integration details. Adapters own those details and implement explicit ports where a real boundary or multiple implementation exists. Composition roots wire dependencies; controllers, handlers, routes, and modules do not absorb business policy. Reuse established contracts; promote code only after stable cross-feature reuse. Do not introduce interface-per-class or a universal file layout.
+
+Controllers are transport adapters only: they MUST convert validated transport data, invoke one matching handler, and map its result. Controllers MUST NOT throw exceptions, make business decisions, branch on domain outcomes, perform retries, or own authorization/persistence policy. Handlers and domain/application code own those decisions and stable failure mapping.
 
 ### Models, contracts, and failures
 
@@ -41,6 +47,8 @@ Use least authority, secret references, allowlists, redaction, retention, and au
 Parsing and validation happen before business use even when a transport or framework claims a value is typed. Reject malformed identity, date, cursor, enumeration, pagination, signature, scope, and version fields with a stable public result. Keep authenticated scope explicit throughout application and repository calls; never infer an authorization boundary from an unscoped identifier. Validate configuration and persisted flexible documents against their declared policy before they influence execution.
 
 Repository adapters translate storage representation and uniqueness or referential failures into domain-facing outcomes without leaking driver objects. Use summaries or read models for list contracts rather than loading full state without need. Ensure filtering, ordering, and cursors are deterministic. A transaction contains every durable change a retry could otherwise observe halfway through. Workers claim work atomically, persist attempt or lease state when needed, and recover safely after interruption.
+
+Repository methods that return one record which may be absent MUST return `Promise<Option<T>>` from `fp-ts/Option`; adapters return `O.some` or `O.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
 
 For queues and messages, preserve envelope identity and causal metadata across retry or dead-letter handling. Additive version evolution is the default; removal waits for consumer migration. Retry classification distinguishes transient dependency trouble from validation or domain rejection. Terminal failure has an observable code and sanitized diagnostic. Never emit a claim before the durable change that makes it true has committed.
 
