@@ -12,7 +12,7 @@ Load the matching task scope and `testing.md` for a change; use `plan.md` before
 
 ### Naming
 
-Authored backend source, tests, scripts, and their paths MUST NOT contain the case-insensitive substrings `resolve` or `reslover`, including within longer names. Generated output, dependency/vendor names, and required tool configuration keys are exempt.
+Authored backend source, tests, scripts, and paths MUST NOT contain the case-insensitive typo `reslover`, including within longer names. Generated output, dependency/vendor names, and required tool configuration keys are exempt.
 
 ### Boundaries and composition
 

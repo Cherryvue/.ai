@@ -31,7 +31,7 @@ Import both technical scopes only for genuine cross-cutting work. A code change 
 
 Classify a repository change before work. Explicit Plan Mode or a plan-only request stays read-only and uses the compact or full format below.
 
-- **Small/local:** direct implementation without a planner only when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, and no risk flag applies.
+- **Small/local:** direct implementation without a planner only when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, no risk flag applies, and no nearer instruction requires two-stage execution.
 - **Medium:** everything not small/local or large/risky. Use a compact planner then implementer. Request planner reasoning `low`; fall back to `medium` only when `low` is unavailable and `medium` is supported. A host-pinned custom role is authoritative and cannot be overridden locally; report that limit once rather than working around it.
 - **Large/risky:** use the full sequential planner then implementer path for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture.
 
