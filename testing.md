@@ -12,6 +12,8 @@ Name every test by condition and externally observable outcome: `when ... should
 
 Use visible build → operate → check groups with one blank line. Keep setup explicit, prefer one execution and one main behaviour per test, and assert complete externally observable contracts where known: payload, ordering, status/exit code, headers/metadata, events and durable side effects. Do not weaken an exact contract with partial matchers, optional access, `any`, unsafe casts or arbitrary assertions.
 
+NF verification ends only with zero findings and zero suppressions. Test structure, typed identifiers, and source formatting remain subject to the canonical ESLint configuration.
+
 ## Test selection
 
 - Unit tests isolate public domain rules, transformations, validation, parsers, mappers and focused services; use real values when cheap and narrow fakes only at genuine collaborators. Do not test private methods, framework/vendor internals or incidental call counts.

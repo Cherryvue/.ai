@@ -18,6 +18,8 @@ Authored backend source, tests, scripts, and paths MUST NOT contain the case-ins
 
 Imports form one contiguous block at the start of a source file and MUST be followed by exactly one blank line before the first declaration. Class constructors and methods MUST be separated by one blank line, as must consecutive methods. When a declaration has two or more decorators, every decorator MUST be on its own line directly above that declaration; inline decorator sequences are forbidden.
 
+Author-owned backend names and paths MUST NOT contain resolve or resolver, except required third-party assertion APIs. Imports form one block followed by one blank line; class methods and decorators use separate lines.
+
 ### Boundaries and composition
 
 Trace the real path from ingress through validation, application behavior, domain rules, ports, adapters, persistence or integration, and response. Follow the established module layout and dependency direction. Keep domain and application behavior independent of transport, framework, storage, environment, and concrete integration details. Adapters own those details and implement explicit ports where a real boundary or multiple implementation exists. Composition roots wire dependencies; controllers, handlers, routes, and modules do not absorb business policy. Reuse established contracts; promote code only after stable cross-feature reuse. Do not introduce interface-per-class or a universal file layout.
@@ -49,6 +51,8 @@ Parsing and validation happen before business use even when a transport or frame
 Repository adapters translate storage representation and uniqueness or referential failures into domain-facing outcomes without leaking driver objects. Use summaries or read models for list contracts rather than loading full state without need. Ensure filtering, ordering, and cursors are deterministic. A transaction contains every durable change a retry could otherwise observe halfway through. Workers claim work atomically, persist attempt or lease state when needed, and recover safely after interruption.
 
 Repository methods that return one record which may be absent MUST return `Promise<Option<T>>` from `fp-ts/Option`; adapters return `O.some` or `O.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
+
+An optional single repository record is Promise<Option<T>>; collections and nullable fields remain their native collection/null contracts. pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage records, and translate storage failures; handlers own defaults, lifecycle, and access policy.
 
 For queues and messages, preserve envelope identity and causal metadata across retry or dead-letter handling. Additive version evolution is the default; removal waits for consumer migration. Retry classification distinguishes transient dependency trouble from validation or domain rejection. Terminal failure has an observable code and sanitized diagnostic. Never emit a claim before the durable change that makes it true has committed.
 
