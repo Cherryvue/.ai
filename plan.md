@@ -6,7 +6,7 @@ Planning or plan-revision work.
 
 ## rules
 
-Stay read-only. Ground the plan in current repository evidence, resolve implementation choices before handoff, and do not write production code or delegate design judgment. Every plan targets about 800 words, has no minimum or padding, and never exceeds 1,500 words. The final content is `PLAN_STATUS: READY` or `PLAN_STATUS: BLOCKED`.
+Stay read-only. Ground the plan in current repository evidence, resolve implementation choices before handoff, and do not write production code or delegate design judgment. Compact plans target 250--500 words; full plans target about 800 words, with no padding and never more than 1,500 words. The final content is `PLAN_STATUS: READY` or `PLAN_STATUS: BLOCKED`.
 
 Use the task class in `agent.md`. Small/local work normally has no plan unless Plan Mode or plan-only was explicitly requested. Medium work uses the compact format. Large/risky work uses the full format. Include every applicable `.codex/two-stage.toml` validation command verbatim.
 
