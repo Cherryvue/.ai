@@ -51,6 +51,16 @@ Validate progressively: static/diff reasoning, directly affected check, module b
 
 NF packages and generated consumers MUST run the canonical verifier with zero findings and zero suppressions. For an NF upgrade, run the separate MCP validation and inspect its nested report; a wrapper exit code is insufficient.
 
+## Feature specifications
+
+Every created or materially changed module or feature MUST have exactly one
+current source-of-truth specification at
+`<project-root>/spec/<specName>.spec.md`. Its owner updates it with the module
+or feature change; it records concrete requirements, contracts and invariants,
+not boilerplate. This requirement is prospective and does not apply to
+technical, dependency-only or documentation-only work that does not change a
+module or feature's behaviour.
+
 ### Release preflight
 
 Before any release action, enumerate every release-scoped repository and its owning current worktree. In every in-scope repository, the owning worktree MUST have zero staged, unstaged, and untracked changes, and all release contents, version changes, and manifest changes MUST already be committed in `HEAD`. Verify the intended branch, `HEAD`, and upstream relation for each repository before release.

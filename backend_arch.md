@@ -32,6 +32,10 @@ Keep request, command/query, domain, persistence, event, and response models dis
 
 Expected failures have stable, safe error codes and mappings. Never turn validation, authorization, or technical failure into a success default or swallow causal evidence. Public diagnostics exclude credentials, tokens, raw sensitive content, internal stacks, and data outside the caller's scope. Authorize existence-sensitive queries before disclosure; verify ownership, state, and expected version before mutation.
 
+Repository query models MUST be classes extending `BuilderModel` in `core/domain/<module>.query.ts`. Repository interfaces MUST live in `core/domain/<module>.repository.ts`, explicitly declare every available method, and never extend a base repository interface. The matching adapter `<module>.repository.ts` re-exports `<Module>RepositoryService` from `<module>-repository.service.ts`; that service implements the domain repository interface. Tables use plural physical names. Inject repository dependencies by their SCREAMING_SNAKE_CASE Symbol token and concrete dependencies by their class token.
+
+Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence. Every POST that creates a resource uses `@Location('/resources/:id')` and `LocationHeaderInterceptor`. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
+
 ### Durable correctness
 
 Keep durable truth in the project-authoritative store. Scope every read and write by the applicable authenticated identity and ownership boundary. Use constraints, transactions, atomic claims, locks, or conditional writes as the narrowest correct concurrency mechanism; a process-local lock is not distributed correctness. Commit related mutation, audit, and publishable state atomically or leave an explicit recoverable state. Do not create, generate, run, or hand-edit a migration without authorization; make approved migrations forward-deployable and compatible with the required rollout.
