@@ -14,7 +14,13 @@ Load the matching task scope and `testing.md` for a change; use `plan.md` before
 
 Authored backend source, tests, scripts, and paths MUST NOT contain the case-insensitive typo `reslover`, including within longer names. Generated output, dependency/vendor names, and required tool configuration keys are exempt.
 
+Authored backend method names MUST NOT end in `ByTenant`; accept tenant parameters explicitly and use names such as `findAllBy` when appropriate.
+
 ### Source layout
+
+Prefer generating new backend modules with `nf-cli`, then edit the generated code to meet the project requirements.
+
+Backend changes MUST use `nf-mcp` to discover and verify applicable `@cherryvue/nf-*` APIs before local implementation. A confirmed reusable NF gap MUST be implemented under `src/common-lib/<area>/domain` or `src/common-lib/<area>/adapter`, never copied into a feature; promote it to NF only after sufficient stable cross-feature reuse.
 
 Imports form one contiguous block at the start of a source file and MUST be followed by exactly one blank line before the first declaration. Class constructors and methods MUST be separated by one blank line, as must consecutive methods. When a declaration has two or more decorators, every decorator MUST be on its own line directly above that declaration; inline decorator sequences are forbidden.
 
@@ -28,6 +34,15 @@ Controllers are transport adapters only: they MUST convert validated transport d
 
 ### Models, contracts, and failures
 
+Every class that represents data MUST extend `BuilderModel`, or an approved NF
+base class that already extends it, such as `MessageBase`. This includes domain
+models, persistence entities, commands, queries, events, requests, responses,
+list items, and filters. `FilterableFields` and `SortableFields` are the only
+specialized exceptions.
+
+Model-to-persistence-entity converters MUST construct their target with
+`TargetEntity.builder()...build()`; `Builder(TargetEntity)` is forbidden.
+
 Keep request, command/query, domain, persistence, event, and response models distinct when their responsibilities differ. Map fields deliberately; do not use unchecked casts, accidental spread mapping, or implicit identity/scope propagation. Make filters, ordering, pagination, nullability, ownership, version, and lifecycle state explicit. Validate every untrusted route value, header, claim, message, callback, persisted document, and environment-derived value before use. Preserve missing versus null semantics where contractual.
 
 Expected failures have stable, safe error codes and mappings. Never turn validation, authorization, or technical failure into a success default or swallow causal evidence. Public diagnostics exclude credentials, tokens, raw sensitive content, internal stacks, and data outside the caller's scope. Authorize existence-sensitive queries before disclosure; verify ownership, state, and expected version before mutation.
@@ -38,9 +53,31 @@ Every response DTO extends `BuilderModel`. Every command handler emits one match
 
 ### Durable correctness
 
+Reusable code MAY move to `src/common-lib/<area>/domain` or
+`src/common-lib/<area>/adapter` only after at least two real consumers are
+confirmed. Do not promote a one-consumer helper.
+
+PostgreSQL migrations MUST be small, numbered TypeScript migrations with
+immutable `up` and `down` operations. The migration runner MUST execute them
+transactionally under an advisory lock and retain ordered history with a
+checksum. It MUST reject changed, missing, duplicate, or out-of-order applied
+migrations. Migration changes require real PostgreSQL integration coverage for
+up, down, checksum validation, history, rollback, and concurrent runners.
+
+Atomic write boundaries MUST use parameterless `@Transactional()` imported from
+`@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
+`UnitOfWork`; `UnitOfWork` remains an optional compatibility API.
+
+Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
+physical models and relationships, updating it whenever a table or foreign key
+changes. Every direct `src/<module>` directory MUST have a `README.md` covering
+responsibility, model and relationships, key decisions, business rules,
+persistence, events, endpoints (or their absence), dependencies, and the
+source-of-truth specification.
+
 Keep durable truth in the project-authoritative store. Scope every read and write by the applicable authenticated identity and ownership boundary. Use constraints, transactions, atomic claims, locks, or conditional writes as the narrowest correct concurrency mechanism; a process-local lock is not distributed correctness. Commit related mutation, audit, and publishable state atomically or leave an explicit recoverable state. Do not create, generate, run, or hand-edit a migration without authorization; make approved migrations forward-deployable and compatible with the required rollout.
 
-For asynchronous work, validate versioned envelopes before persistence or domain use. Handle duplicate delivery before side effects, retain observable terminal failure, and define ownership, bounds, backoff, and classification for retries. Publish only facts made durable, and retain enough outbox or equivalent state to diagnose delivery. Idempotent commands use a scoped request identity and reject conflicting reuse. Cancellation, expiry, lease loss, and crash recovery cannot publish late success.
+For asynchronous work, validate versioned envelopes before persistence or domain use. Use inbox only when a side effect requires durable deduplication; prefer a natural key, constraint, conditional write, or state comparison when it directly makes the operation idempotent. Handle duplicate delivery before side effects, retain observable terminal failure, and define ownership, bounds, backoff, and classification for retries. Publish only facts made durable, and retain enough outbox or equivalent state to diagnose delivery. Idempotent commands use a scoped request identity and reject conflicting reuse. Cancellation, expiry, lease loss, and crash recovery cannot publish late success.
 
 ### Integrations, security, and compatibility
 
