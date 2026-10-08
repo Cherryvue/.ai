@@ -92,7 +92,8 @@ rather than assigning a one-use `expectedResponse` variable.
 ### Integration request and event contracts
 
 - `requestFactory` returns a native Promise. Use `async`/`await` exclusively; do not use `.then(...)` or `.catch(...)` in specs.
-- For published messages, spy directly on the real `publisher.send` and assert `expect(publisher.send).toHaveBeenCalledWith(topic, expectedEvent)`. Do not retain a detached `jest.spyOn(..., 'send')` variable.
+- For published messages, spy directly on the real `publisher.send`, clear it in the relevant `beforeEach` with `jest.mocked(publisher.send).mockClear()`, and assert `expect(publisher.send).toHaveBeenCalledWith(topic, expectedEvent)`. Do not retain a detached `jest.spyOn(..., 'send')` variable or clear it inline in a scenario.
+- Establish existing resources needed by update, delete, conflict, read, pagination, or tenant-isolation scenarios through the real repository's `save` or `insertMany`; use the saved value as `expected*` where useful. Reserve HTTP POST setup for tests of the create endpoint itself.
 - Assert HTTP contracts directly and separately: status, tenant header, `page`, `pageSize`, `Location`, and every other applicable header or response metadata.
 - Prefer `toEqual` for values. `toBeDefined`, `toBeInstanceOf`, and other semantic identity/type matchers remain appropriate.
 - Build typed expected domain models and events with their builders. Do not write raw full-model object literals in test bodies.
@@ -136,7 +137,7 @@ JSON files. Load exact contracts with `assertWithFile(pathToJsonFile)` and
 compare their exact response values. Do not normalize IDs or timestamps
 controlled through DI; validate those values exactly.
 
-NF verification ends only with zero findings and zero suppressions. Test structure, typed identifiers, and source formatting remain subject to the canonical ESLint configuration.
+NF verification ends only with zero findings and zero suppressions. Test structure and source formatting remain subject to the canonical ESLint configuration. `typed-identifier-name` remains enforced in production code but is disabled in test presets; do not add a test suppression for it.
 
 ## Test selection
 
