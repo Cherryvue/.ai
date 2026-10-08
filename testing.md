@@ -1,223 +1,309 @@
-# Testing
+# Testing Requirements
 
-## Load when
+These rules apply to every unit and integration test. Tests are short, readable, deterministic, isolated, behavior-focused, and aligned with source structure.
 
-Tests or validation are planned, reviewed, changed or run. Load the matching
-technical scope; load `ponytail.md` for code changes other than `.ai` policy
-edits.
+## Files, scope, and order
 
-## Purpose and convention
+- Mirror `src/` under `test/`. A test file has the same stem as the source subject and uses `.spec.ts` for unit tests or `.integration-spec.ts` for integration tests.
 
-Tests are short, readable, deterministic, focused, maintainable executable
-documentation. Follow repository runner, naming, layout, fixtures, helpers and
-mandatory commands. When no convention exists, use `*.spec.ts` for units and
-`*.integration-spec.ts` for integration. Do not create empty test files or
-directories, or broad reusable test frameworks without a current need.
+- Every top-level `describe` in a test file must include `[Unit]` or `[Integration]` in its name according to the test type, for example `describe('createLoggerAdapter [Unit]', () => {`.
 
-Name files for their tested subject or behaviour, and keep unit and integration
-tests distinguishable. Mirror the source structure in `test/` or colocate tests
-when that is the repository convention; do not flatten unrelated tests. A file
-normally covers one public subject or concept, with public contracts preferred
-over internals.
+- Do not create empty test files/folders or mix unrelated subjects or test types. Prefer one public subject per file; test stable public contracts, not implementation internals. A controller integration specification verifies the complete externally observable HTTP contract; it MUST NOT be replaced with tests of services or handlers that merely reproduce its implementation. Do not test private methods, incidental interactions, internal call sequences, or framework/vendor behavior.
 
-Name each test by condition and externally observable outcome: `when ... should
-...`, `when ... expect ...`, or `should ...`. Avoid vague or implementation-only
-names.
+- Test order is mandatory, not stylistic. Within every file and every route `describe`, place all ordinary successful scenarios first, followed by additional valid variants, validation failures, missing resources, tenant-isolation failures, domain/conflict failures, technical failures, and finally edge/boundary cases.
 
-Order scenarios from happy path through validation, missing data, domain,
-persistence and unexpected technical failures, then edge cases. Use shallow
-grouping only when it improves clarity: a root group plus one nested level
-maximum unless a deeper level has a documented reason.
+- Never interleave a failing or edge scenario between happy-path tests. A successful HTTP status does not make a boundary scenario a happy path: empty collections, maximum page size, tenant isolation, duplicate keys in another tenant, unchanged unique values, and other boundary conditions remain at the end.
 
-## Test body, data and assertions
+- The coverage lists below define what must be tested; this ordering rule defines where each test must appear.
 
-Each test has exactly three code groups separated by one blank line: build
-(input, state, expected values and subject), operate (one execution), and check
-(the outcome). Do not label those groups with inline comments or add blank lines
-inside them. Test one behaviour concept at a time; split unrelated success and
-failure rules. Prefer small explicit setup, concrete meaningful values and
-readable local helpers over procedural tests, branching, magic values or clever
-abstractions. Use table-driven tests only when simple repeated variations become
-clearer.
+- Names describe behavior with `when <condition> should/expect <outcome>`; avoid vague names and implementation details.
 
-Build first prepares the necessary subject and collaborators, then expected
-domain, result or error values, then an expected event, and finally input or
-request fixtures and scenario-specific clients. An expected value depending on
-an input MAY follow that input, but no `expected*` value may be created after an
-operation. Operate begins with the public HTTP or method call, followed by
-persistence observations in execution order. Read an `Option` as
-`actual*Option = await ...`, then `actual* = O.toUndefined(actual*Option)`.
-Check contains only `expect`, `softly`, and runner matchers. Do not use manual
-`throw new Error`, `if` guards, or `try/catch` in `it` or `test` callbacks to
-improve a failure message; let an exact expectation show the difference. Assert
-rejected promises with `await expect(promise).rejects...` and synchronous
-exceptions with `expect(action).toThrow...`. Do not replace a guard with `!`, a
-cast, optional chaining, or a weaker matcher. This rule applies to test bodies;
-fixture and integration-infrastructure helpers MAY throw to report invalid
-fixtures or failed initialization.
+- Do not duplicate coverage. Every test proves a distinct behavior.
 
-Use at most one module-local `*.helper.ts`; use named exports and keep it small,
-scenario-revealing and local.
-Keep one-off setup inline. Builders default to valid data and may customise only
-scenario data; they MUST NOT accept provider-override bags or invoke Nest
-provider overrides. Shared helpers may expose constants, valid/invalid data,
-builders, setup, expected values, and (for unit tests only) narrowly scoped
-factories for fakes or runner-native mocks.
+## Test body
 
-Assert complete observable contracts whenever known: full payload and ordered
-arrays, status or exit code, headers or metadata, returned errors, events and
-durable side effects. Capture a response before asserting it; do not hide
-failure context in inline callbacks. Do not select individual array items unless
-indexing itself is the contract. Prefer behavioural outcomes, not private
-intermediates, incidental call counts, framework/vendor behaviour, private
-methods or implementation structure. Use the project soft-assertion mechanism
-for several assertions of one behaviour when available. Do not weaken exact
-contracts with partial matchers, optional access, `any`, unsafe casts or
-arbitrary assertions. Snapshots or file comparisons are allowed only when stable
-and clearer than explicit expectations.
+- Every test has exactly three groups separated by one blank line: prepare, execute, assert. Add no section comments and no blank line within a group.
 
-Assign complex or repeatedly used expected models, arrays, primitives and
-events to a dedicated `expected*` variable. Reserve `actual*` for observations
-read from persistence; name HTTP responses semantically, for example
-`warehouseResponse`. A simple literal or one-time property read MAY be used
-directly. Use observed values on the left of assertions, for example
-`expect(actualWarehouse).toEqual(expectedWarehouse)`. When one behaviour has
-more than one synchronous check, use `softly` from `@cherryvue/nf-cli/testing`
-to aggregate them. Capture Supertest responses and assert status, headers and
-body separately; chained Supertest `.expect(...)` is forbidden. Compare a
-fixture response inline in its soft assertion, for example
-`soft.check(() => expect(warehouseResponse.body).toEqual(assertWithFile('warehouse/response/warehouse.response.json')))`,
-rather than assigning a one-use `expectedResponse` variable.
+- Prepare expected values first, then inputs, doubles, and seed state. Execute one SUT behavior; an immediate repository read-back belongs to the same execute group.
 
-### Integration request and event contracts
+- Verify one assertion concept. When several assertions describe that concept, use `softly` so all failures are reported.
 
-- `requestFactory` returns a native Promise. Use `async`/`await` exclusively; do not use `.then(...)` or `.catch(...)` in specs.
-- For published messages, spy directly on the real `publisher.send`, clear it in the relevant `beforeEach` with `jest.mocked(publisher.send).mockClear()`, and assert `expect(publisher.send).toHaveBeenCalledWith(topic, expectedEvent)`. Do not retain a detached `jest.spyOn(..., 'send')` variable or clear it inline in a scenario.
-- Establish existing resources needed by update, delete, conflict, read, pagination, or tenant-isolation scenarios through the real repository's `save` or `insertMany`; use the saved value as `expected*` where useful. Reserve HTTP POST setup for tests of the create endpoint itself.
-- Assert HTTP contracts directly and separately: status, tenant header, `page`, `pageSize`, `Location`, and every other applicable header or response metadata.
-- Prefer `toEqual` for values. `toBeDefined`, `toBeInstanceOf`, and other semantic identity/type matchers remain appropriate.
-- Build typed expected domain models and events with their builders. Do not write raw full-model object literals in test bodies.
-- Unit tests use small named module helpers for repeated request bodies and expected values; export those helpers when a second spec needs them.
+- Keep setup explicit and local. No branching or clever abstractions inside a test; use table-driven cases only for clear repeated variations.
 
-Set asynchronous test timeouts once with `testTimeout` in `jest.config.ts`.
-Do not pass timeout arguments to test hooks or individual tests. Each controller
-integration file declares one `let request: RequestFactory` and creates it once
-in `beforeEach` after application startup with
-`requestFactory({ basepath, tenantId: TENANT_ID, httpServer: ctx.app.getHttpServer() })`; reuse
-it in every test. The request factory owns the base path and tenant header.
-Resolve real datetime and ID-generator providers from DI and set their narrow
-`jest.spyOn(..., 'now'|'next')` deterministic values in `beforeEach`. Use
-`assertWithFile('module/response/scenario.response.json')` directly in the
-file-contract assertion.
+## Helpers and data
 
-Every root `describe` ends with `[Integration]` or `[Unit]` to identify its
-test type.
+- Use at most one module-local `<module>.helpers.ts` per tested module, placed beside that module’s tests in the matching `test/` subtree. Use named exports and explicit concrete return types. Keep it small and scenario-revealing; do not create additional module-local helpers, generic test frameworks, or shared support files without an actual cross-module need. Reusable cross-module infrastructure belongs in `test/support/`, never in module data helpers.
 
-Integration applications import the production `AppModule` statically; do not use
-`jest.requireActual` for ordinary imports. Each integration spec declares
-`let ctx: IntegrationTestContext`, creates one context instance in `beforeAll`,
-and first calls `await ctx.createContext({ imports: [AppModule] })` in every
-`beforeEach`. The context initializes resources once and resets the complete
-schema and migrations on every call. Pass real `imports` and, when needed, real
-`providers`; resolve every dependency from `ctx.app`, including the real
-publisher through `ctx.app.get<MessagePublisher>(MESSAGE_PUBLISHER)`. Call
-`await ctx.teardown()` in `afterAll`. Integration applications reproduce
-production validation-pipe and security bootstrap steps. Explicit repetition is
-allowed when a validator requires a literal call in the production composition
-root. Place reusable multi-module integration tools in `test/support`; keep
-module helpers limited to module resources and module-specific access. Use
-Testcontainers and real controlled dependencies, never provider overrides,
-substitutes, Kafka containers for publication assertions, or persistent local
-services. Spy on the real DI-resolved publisher instead. Narrow spies on real DI-resolved
-datetime and ID providers are allowed solely to control their outputs.
+- Files named `<module>.helpers.ts` may contain only test data constants, valid/invalid fixtures, named data builders, and expected-value constructors. Setup of Nest integration applications, dependency overrides, and infrastructural lifecycle code belong in `test/support/`, not module-local data helpers. Never define classes, Nest modules, providers, event/message handlers, listeners, or other non-data-building constructs in them, including declarations decorated with `@Injectable()`, `@Module()`, or `@OnMessage()`.
 
-Store integration request, response and response-error contracts in
-`test/resources/<module>/{request,response,response-error}/` as scenario-named
-JSON files. Load exact contracts with `assertWithFile(pathToJsonFile)` and
-compare their exact response values. Do not normalize IDs or timestamps
-controlled through DI; validate those values exactly.
+- Use explicit, realistic, deterministic `TEST_\\\*` constants. Never generate random IDs/timestamps or depend on current time, environment state, process state, or test order.
 
-NF verification ends only with zero findings and zero suppressions. Test structure and source formatting remain subject to the canonical ESLint configuration. `typed-identifier-name` remains enforced in production code but is disabled in test presets; do not add a test suppression for it.
+- A default helper returns a complete valid fixture. Entity, DTO, event, and response fixture helpers take no arguments and use explicit `TEST_\\\*` constants; never pass a domain object or accept overrides. Create descriptive named, parameterless variants for different states instead of numeric suffixes.
 
-## Test selection
+- Keep setup inline when used only once or twice. Helpers must expose scenario intent, not hide it.
 
-Controllers SHOULD be covered by full integration tests through the real HTTP
-boundary, Nest composition and controlled backing services. Each controller has
-its own integration specification in the matching `test/` module structure; do
-not combine multiple controllers in one large integration suite. Integration
-tests use Supertest and a small `requestFactory` around the real application.
+- Test helper signatures and data contain no `any`, `unknown`, or `undefined`; use concrete types and the project's nullability rules.
 
-Prefer integration coverage over unit coverage. Unit-test only converters,
-genuinely complex uncovered business rules, and a narrow static or runtime
-contract proof required by repository tooling that integration cannot prove.
-Such a proof proves only that contract; it never replaces controller integration
-coverage or permits redundant handler/service tests. Do not test services or
-handlers whose behaviour is covered indirectly by controller integration tests.
-Do not test framework, third-party or private-method behaviour.
+- Prefer static fixture resources to dynamically generated files.
 
-NF AST-required request-validation proofs retain the exact
-`expect(transformed).resolves` and `expect(transformed).rejects` matcher shape.
+## Assertions
 
-Integration tests exercise real collaboration, composition, persistence,
-transactions, serialization, authorization and boundary contracts where
-applicable. They MUST NOT fake dependencies, use provider overrides or mock
-away the boundary under test. When a successful command publishes a message,
-spy directly on the real `publisher.send` and assert the emitted message; do
-not add a dedicated test-only handler. Unit tests isolate their permitted
-subject: use real values when cheap, and use the runner's native mock facility
-for genuine collaborators. Do not mock value objects or pure utilities, or
-assert brittle call sequences.
+- Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`.
 
-For every applicable HTTP contract, cover success, required-field validation,
-expected exception mapping, returned headers, pagination, sorting and filtering.
-Cover tenant scope, owner access and isolation explicitly, including tenant B
-attempting to read tenant A data and the resulting visibility or rejection.
-Prioritize public contracts, trust boundaries, persistence and rollback,
-authorization/scope isolation, idempotency, concurrency, messages/events and
-user-visible workflows. Parser, mapper and converter tests cover valid, invalid
-and boundary forms plus contractual normalization or round trips. Persistence
-coverage includes relevant values, ordering, uniqueness, nullability,
-pagination, rollback, scopes and conflicts. Place a regression at the public
-boundary that would have caught its broken contract. Coverage measures
-confidence, not line percentage: prefer fewer meaningful tests to shallow
-coverage chasing.
+- Use `toBe` for primitives and identity, and `toEqual` for complete objects, arrays, domain values, and DTOs.
 
-## Determinism and isolation
+- Every positive mock-call argument assertion uses `toHaveBeenNthCalledWith` with an explicit one-based call position. Never use `toHaveBeenCalledWith`, and never pair `toHaveBeenNthCalledWith` with a separate `toHaveBeenCalledTimes`; use `toHaveBeenCalledTimes` only when the call count itself is the contract and the arguments are intentionally irrelevant.
 
-Control clocks, IDs, randomness, locale/timezone, environment inputs, process
-state, ordering, network, storage, queues and external services. Use controlled
-clocks and ID generators, explicit seeded data and stable sorting where needed. Never
-depend on real endpoints, host state, fixed ports, uncontrolled current time or
-IDs, arbitrary delays, mutable global/module registries, execution order,
-`--runInBand` or force-exit to hide leaks. Restore unavoidable global mutations.
+- Compare full ordered arrays and full response payloads. For integration contracts, store exact, scenario-named JSON files under `test/resources/<module>/{request,response,response-error}/`; load request fixtures and assert response/error bodies with the repository’s canonical file-contract utilities. Assert every controlled Snowflake ID, timestamp, and other deterministic value exactly; NEVER normalize, strip, mask, or replace these fields before comparison. Do not inspect individual elements/fields, use partial matchers, optional chaining, or snapshots when an explicit full expectation is practical.
 
-Every test prepares its own state, cleans up automatically or explicitly, passes
-alone and in random order, and has no hidden shared mutable fixtures or
-cross-test dependency. Synchronize asynchronous work through an observable
-completion—returned promise, event, message or durable state—not a timeout; a
-timeout may only bound a wait. Concurrent flows prove the intended
-ordering/invariant and clean up all resources.
+- Assert observable public behavior: returned values, errors, state, events, persistence, transactions, authorization, tenant isolation, and visible side effects. Prefer boundary integration tests where they prove real collaboration; use unit tests for converters and genuinely complex behavior not already verified at the public boundary. Do not assert private steps, framework behavior, irrelevant calls, or exact call counts unless the contract requires them.
 
-Use realistic, causally ordered UTC dates. IDs must use the production format;
-where the system uses Snowflake IDs, use decimal unsigned 63-bit values. Module
-helpers hold shared constants used by their builders and integration
-specs. Use `TENANT_ID` directly without local aliases; reserve `OTHER_TENANT_ID`
-for an explicit cross-tenant access scenario. Add further identifiers only for
-records that must coexist in that scenario. Integration tests reset the entire
-ephemeral database schema by drop/recreate and rerun migrations in `beforeEach`,
-then use async/await for every
-operation and assert persistence, headers, responses and events exactly.
+- Every application behavior that emits a message must use a call-through spy on the real `MessagePublisher#send` and compare the complete emitted message plus its routing key at its explicit call position. Do not assert the call count separately and do not add a test-only receiving handler to verify delivery; transport delivery is owned by the messaging dependency.
 
-## Review and validation
+- For HTTP/RPC/CLI/message responses, capture the response, assert status/metadata separately, then compare the complete payload. Create endpoints verify `Location`; list endpoints verify `x-total-count`, `x-per-page`, and `cache-control: no-cache`, and by-ID reads verify `cache-control: no-cache`.
 
-Before accepting a test file, verify its type/name/location, source mirroring,
-single subject, scenario order, three-group body, one-concept scope, full
-behavioural assertions, deterministic isolated data, local readable helpers and
-meaningful boundary coverage. Confirm integration tests add composition value
-without mocks and unit tests remain within the allowed narrow scope.
+## Unit tests
 
-Validate progressively: static/diff reasoning, focused affected check, module
-boundary or integration, then the broadest gate justified by blast radius or
-policy. Run mandatory repository gates verbatim. Do not repeat an expensive
-successful check without a relevant change. Report commands actually run and
-environment-dependent gates not run.
+- Isolate one small unit. Avoid network, database, and filesystem access unless that boundary is the subject.
+
+- Never make a collaborator, dependency, test double, or test-support component the subject under test. Test-only `@OnMessage()` recording handlers are allowed only when the declared subject is the local messaging integration boundary; application emitter tests must not register them.
+
+- Prefer real cheap values, then fakes, then narrowly scoped mocks at external boundaries. Do not mock value objects, pure utilities, or every dependency by default.
+
+- Do not test private methods, framework internals, or third-party library behavior.
+
+- Instantiate through interfaces and constructor DI; keep the dependency graph minimal.
+
+### Converter tests
+
+- Use one public converter per mirrored `<converter>.spec.ts` file. Name the root suite `describe('<Converter> [Unit]')`, create a fresh converter in `beforeEach`, and group cases under `describe('convert')`.
+
+- Prepare the complete expected output first from a deterministic fixture or expected-value helper independent of the converter, then prepare the input. Execute one `convert(input)` call and compare the complete returned value with `toEqual`.
+
+- Cover every mapped field, including nested values, identifiers, tenant IDs, and timestamps. Add cases for distinct mapping behavior such as nullable/optional fields or variants; keep the ordinary all-fields case first.
+
+- Use real inexpensive converter collaborators where practical; mock only external boundaries. Assert the output mapping, not private steps, builder calls, or collaborator call counts.
+
+- Event converters assert the complete event value. Test event publication and routing separately through the real messaging integration path.
+
+## Integration tests
+
+### Production application and security composition
+
+- Every application-level controller integration suite MUST import the production `AppModule` statically and compose the real application from `imports: [AppModule]`. Do not reconstruct a reduced application from controllers, services, or test modules, and do not use `jest.requireActual` as a substitute for ordinary static imports.
+- Apply the same validation-pipe configuration, global prefixes, exception mapping, authentication, authorization, tenant resolution, guards, middleware, interceptors, and security-sensitive bootstrap behavior as the production application. Reuse the production bootstrap configuration where feasible; explicit duplication is permitted only where the framework or a validation constraint requires it. Never disable a security boundary just to make a test pass.
+- Keep one `IntegrationTestContext` instance per integration specification, created in `beforeAll` and torn down in `afterAll`. In every `beforeEach`, the FIRST context operation MUST be `await ctx.createContext({ imports: [AppModule] })`; resolve the repository, publisher and all other production dependencies from `ctx.app` after that operation. The context MUST initialize its controlled dependencies once, reset the complete ephemeral database schema and reapply all migrations for each test. Database cleanup must cover tables, indexes, constraints, and schema objects as appropriate to the configured database engine; deleting only application rows is insufficient.
+- Run integration persistence against controlled real backing services (for example, Testcontainers and a real database engine) instead of mocked repositories or persistent local services. Test data and state must not leak between tests. Use dynamic ports, observable readiness checks, and deterministic cleanup.
+- Obtain the actual `IdGenerator` and `DatetimeProvider` from the production DI container. Set narrowly scoped `jest.spyOn(provider, 'next')` and `jest.spyOn(provider, 'now')` outputs in `beforeEach`, with explicit production-format Snowflake IDs and realistic UTC timestamps. Spies control outputs on real DI-resolved providers; they MUST NOT replace these providers or alter other behaviors. Restore the spies after each test.
+- Treat the production DI context as the sole source of resolved application collaborators. Do not use `overrideProvider`, mock repositories, replace the publisher, or bypass production bootstrap for application integration tests. An isolated integration test of a specific transport adapter may use its own documented boundary-specific fixture, but is not a substitute for application integration coverage.
+
+- Use real framework composition, persistence, and collaborators. Do not mock message publishers, HTTP clients, repositories, or other collaborators. Only narrowly scoped output-control spies on real DI-resolved `IdGenerator` and `DatetimeProvider` instances are permitted by default.
+
+- Application emitter integration tests stop at the real `MessagePublisher#send` boundary. Use a call-through spy and do not replace the publisher with a mock.
+
+- Event-handler integration tests must exercise that flow through the real messaging path. Publish the complete input event through `MessagePublisher#send` with its production routing key; never invoke the handler's `handle` method directly.
+
+- Event-handler integration tests wait with `waitUntil` for the handler's observable application effect. Use a bounded timeout and never an unconditional delay.
+
+- Assert a production message handler through its observable application effects. When it emits another message, verify the complete output message and routing key only through a call-through spy on the real publisher; do not add another test-only receiving handler.
+
+- Use `requestFactory()` rather than raw supertest. Override tenant headers on the existing request with `.set('x-tenant-id', value)`.
+
+- Import test infrastructure through `@test-lib/\\\*` and production code through `src/\\\*`. Tag integration suites with `[Integration]`.
+
+- Use the repository’s canonical `loadAsJson()` and `assertResponseWithFile()` file-contract helpers for request and response comparisons. Store scenario-named request, response and error contracts under `test/resources/<module>/{request,response,response-error}/`. Assert complete JSON without masking controlled IDs, UTC timestamps, tenant IDs or other deterministic fields. No snapshots or partial-body assertions may substitute for a complete stable JSON contract.
+
+- Seed state only through domain repository contracts. Never call an application service, command handler, or HTTP endpoint to prepare another SUT. Read persisted state back through the repository.
+
+- Every controller suite implements the applicable baseline below. A scenario may be omitted only when the endpoint does not expose that behavior, not because another layer has a unit test for it.
+
+## Required controller integration coverage
+
+### Every controller route
+
+- Happy path: assert the exact success status, required headers, and complete response payload.
+
+- Tenant boundary: use the same resource identity from another tenant. By-ID and mutation routes return 404; list routes return an empty page; the test must prove no foreign state was exposed or changed.
+
+- Invalid path input: every SnowflakeId path parameter has a non-SnowflakeId case returning 400 with the complete error payload.
+
+- Failure contract: every expected 400, 404, or 409 asserts both status and complete error payload. A mutation failure also reads the repository and proves state is unchanged.
+
+- Side effects: successful mutations read through the repository and compare the complete persisted domain object. When two records exist, prove only the target changed. Every message emitted by the route must be captured through the real messaging integration and compared as a complete message according to the assertion requirements above.
+
+### Create controller
+
+Every create endpoint covers:
+
+1\\. Valid payload with all fields: 201, `Location`, complete response, and complete persisted object.
+
+2\\. Valid payload with required fields only when optional fields exist: omitted values normalize to `null` or their documented defaults in both response and persistence.
+
+3\\. Missing required fields: 400 with no persisted resource.
+
+4\\. Empty body: 400 with no persisted resource.
+
+5\\. Invalid values: one named case per distinct validation rule category used by the DTO, including format, enum/range, and length boundaries; combine fields in one fixture only when they exercise the same validation outcome.
+
+6\\. Every required foreign resource missing: one 404 case per dependency, with no resource created.
+
+7\\. Same-tenant uniqueness conflict: 409 with the existing resource unchanged and no second resource.
+
+8\\. Tenant-scoped uniqueness: the same business key in another tenant still permits creation and cannot overwrite the foreign record.
+
+If the endpoint has no optional fields, foreign references, or uniqueness rule, omit only the corresponding inapplicable item.
+
+### Retrieve-by-ID controller
+
+Every by-ID endpoint covers:
+
+1\\. Existing resource: 200, `cache-control: no-cache`, and complete response.
+
+2\\. Missing resource: 404 with complete error payload.
+
+3\\. Resource owned by another tenant: 404 with the same public error shape as missing.
+
+4\\. Invalid SnowflakeId: 400 with complete error payload.
+
+When one controller exposes several by-ID routes, apply the four cases to each distinct route contract.
+
+### List controller
+
+Every pageable list endpoint covers:
+
+1\\. Existing resources: 200, complete stable ordered page, `cache-control: no-cache`, `x-total-count`, and `x-per-page`.
+
+2\\. No resources: 200, complete empty page, and zero-count pagination headers.
+
+3\\. Resources only in another tenant: the same empty response and headers, without foreign data.
+
+4\\. Custom page and page size: correct slice, ordering, total count, and per-page header; include a non-first page so offset behavior is exercised.
+
+5\\. Requested page size above the configured maximum: capped body size and capped `x-per-page`.
+
+6\\. Default ordering: seed records in a different order and assert the documented stable order.
+
+7\\. Every supported filter field: matching and non-matching values produce the complete expected page. Use named table cases or a focused helper so each field remains visible in test output.
+
+8\\. Combined filters: only records satisfying the documented conjunction/disjunction semantics are returned.
+
+9\\. Every supported sort field in ascending and descending directions; include a multi-field sort with tied primary values.
+
+10\\. Filtering, sorting, and pagination combined in one case to verify pipeline composition and tenant scope.
+
+11\\. Unsupported filter field, unsupported sort field, malformed filter, and invalid sort direction: separate 400 cases with complete error payloads.
+
+For a non-pageable list, omit pagination-only cases but retain non-empty, empty, tenant isolation, stable ordering, and every exposed filter/sort contract.
+
+### Update controller
+
+Every update endpoint covers:
+
+1\\. Valid payload with all mutable fields: 200, complete response, and complete persisted object including deterministic `updatedAt`.
+
+2\\. Required-fields-only or minimum valid payload when optional mutable fields exist: omitted values follow the documented update semantics.
+
+3\\. Immutable or forbidden field supplied: 400 and the complete original resource remains unchanged.
+
+4\\. Missing required fields and empty body when the contract requires a body: separate 400 cases with unchanged persistence.
+
+5\\. Invalid values: one named case per distinct DTO validation category, with unchanged persistence.
+
+6\\. Missing target: 404 and no resource created.
+
+7\\. Target owned by another tenant: 404 and the foreign resource remains unchanged.
+
+8\\. Invalid SnowflakeId: 400 with unchanged persistence.
+
+9\\. Same-tenant uniqueness or business conflict: 409 and all involved resources remain unchanged.
+
+10\\. Unchanged unique value on the target itself: update succeeds when the uniqueness rule permits it.
+
+Omit conflict, immutable-field, or optional-field cases only when that contract does not exist.
+
+### Remove controller
+
+Every remove endpoint covers:
+
+1\\. Existing removable resource: 204, empty body, and repository read-back proves absence.
+
+2\\. Two resources exist: only the target is removed and the other complete object is unchanged.
+
+3\\. Missing target: 404 with no state change.
+
+4\\. Target owned by another tenant: 404 and the foreign resource remains present and unchanged.
+
+5\\. Invalid SnowflakeId: 400 with no state change.
+
+6\\. Domain rule prevents removal: 409 and the complete resource remains unchanged.
+
+Omit the 409 case only when the domain defines no removal guard.
+
+## Implementing controller integration tests
+
+- Create one integration spec per controller and group scenarios by route. Order `it` blocks strictly as: ordinary happy path → other normal valid variants → validation/400 → missing dependency or target/404 → tenant isolation → domain conflict/409 → technical failure → edge and boundary cases. Finish every earlier group before starting the next, including inside nested `describe` blocks and `it.each` tables.
+
+- In `beforeAll`, create exactly one `IntegrationTestContext`. In every `beforeEach`, first call `await ctx.createContext({ imports: [AppModule] })` to reset the complete ephemeral database schema and rerun migrations, then resolve real repositories and deterministic DI providers from `ctx.app`, configure narrow ID/time spies, and create the tenant-scoped request factory. Restore spies in `afterEach` and tear down the context in `afterAll`.
+
+- Build `expected` before seed data. Seed the minimum state directly through repositories. Use a named helper for every alternate tenant, ID, state, unique key, timestamp, or business status.
+
+- Load requests, expected HTTP responses and errors from exact, descriptive JSON fixtures under `test/resources/<module>/{request,response,response-error}/`. Never normalize controlled IDs or timestamps. Reuse an error fixture only when the public error contract is intentionally identical.
+
+- Execute the HTTP request and any immediate repository read-back in the single execute group. Convert repository `Option` values explicitly before assertion.
+
+- Wrap status, headers, payload, and persistence checks in one `softly` block. Compare complete values; do not replace persistence verification with response-only assertions.
+
+- For every failed mutation, capture the complete pre-existing expected object before execution and compare it with repository state afterward. Also verify absence of a newly created record where applicable.
+
+- Use `it.each` only for simple filter, sort, or validation variants. Give each row a behavior-revealing case name and keep expected fixture, status, query/payload, and expected headers explicit.
+
+## Determinism and cleanup
+
+- Never assert elapsed wall-clock time or synchronize with `sleep`, `setTimeout`, fixed polling, or interval delays. Use events/promises, health checks, ready probes, or fake timers.
+
+- Configure fake timers in `beforeEach` and restore real timers in `afterEach`; always close timers, intervals, subscriptions, servers, containers, and open handles.
+
+- Never increase timeouts, use `--runInBand`, or use `--forceExit` to hide leaks or races. Fix the cause.
+
+- Use dynamic ports. Do not coordinate Docker lifecycle with fixed delays.
+
+- No shared mutable state or cross-test dependencies. Every test and file passes alone and in arbitrary order.
+
+- Production code exposes no test-only `reset\\\*`, `clear\\\*`, or `flush\\\*` API. Obtain fresh injectable instances instead.
+
+## Grouping and coverage
+
+- Use at most a root `describe` plus one nested level unless deeper grouping has a concrete readability benefit.
+
+- Prioritize business rules, public APIs, architecture boundaries, failure mapping, and integration points. Do not chase coverage with shallow tests.
+
+- Run the narrowest relevant scope: prefer a named test function, then one test file, and at most the affected module.
+
+## Test execution scope
+
+- Prefer one named test function when one behavior changed: `npx jest <test-file> --testNamePattern="<test name>"`.
+
+- Use `npx jest <test-file>` when the change affects several cases in one file.
+
+- Use a module-scoped path or pattern only when the change spans multiple test files in that module.
+
+- Never run repository-wide tests, a full unit or integration suite, coverage, bare `jest`, `npm test`, `pnpm test`, or another broad test command unless its exact scope has first been clearly communicated and the user explicitly requests or approves it.
+
+- A successful narrow test does not authorize expanding the test scope. Communicate and obtain explicit approval before running a full suite.
+
+## Build-check gate
+
+- After every completed code-generation or code-editing cycle that changes files in `src/` or `test/`, run `pnpm build-check`. Do not run it when no files in `src/` or `test/` changed.
+
+- Treat every reported lint, TypeScript, or build error as part of the current cycle: fix it and rerun `pnpm build-check` until it exits successfully.
+
+- Do not suppress, ignore, downgrade, or defer an error merely to finish the cycle.
+
+- When files in `src/` or `test/` changed, `pnpm build-check` is mandatory in addition to the targeted tests; it does not authorize or replace a full test suite.
+
+## NF architecture, lint, and quality gate
+
+- All source and test files MUST comply with the repository's canonical NF architecture rules, ESLint configuration, formatting, and TypeScript checks. Test presets may exempt `typed-identifier-name` where the canonical NF configuration expressly permits it; do not add ad-hoc suppressions in test files.
+- NF verification is complete only with **zero findings and zero suppressions**. Do not add `eslint-disable`, TypeScript error suppressions, NF suppressions, exclusions, weakened lint rules, or skipped checks to obtain a green result. Fix the underlying source or test violation instead.
+- Run the repository's mandatory NF and build gates verbatim for the changed scope. In particular, when `src/` or `test/` changes, `pnpm build-check` remains mandatory after the edit cycle, alongside focused relevant tests. A green targeted test is not a substitute for passing the NF gates.
+- Report the exact commands actually executed, whether each gate passed, and any environment-dependent gate not executed. Never claim compliance based solely on an unexecuted checklist.
