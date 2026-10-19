@@ -36,7 +36,15 @@ These rules apply to every unit and integration test. Tests are short, readable,
 
 - Files named `<module>.helper.ts` may contain only test data constants, valid/invalid fixtures, named data builders, and expected-value constructors. Setup of Nest integration applications, dependency overrides, and infrastructural lifecycle code belong in `test/support/`, not module-local data helpers. Never define classes, Nest modules, providers, event/message handlers, listeners, or other non-data-building constructs in them, including declarations decorated with `@Injectable()`, `@Module()`, or `@OnMessage()`.
 
-- Use explicit, realistic, deterministic `TEST_\\\*` constants. Never generate random IDs/timestamps or depend on current time, environment state, process state, or test order.
+- Use explicit, realistic, deterministic named constants. Every identifier,
+  timestamp, quantity, code, name, or other domain value passed to a test-data
+  builder must be referenced through a named, field-specific constant, including
+  values nested inside object, array, constructor, conditional, or computed
+  arguments. Never pass a raw string, number, boolean, `null`, or `new Date(...)`
+  expression directly or transitively to a builder. Reuse one constant for the
+  same semantic value within a file. Named enum members may remain inline because
+  they are already constants. Never generate random IDs/timestamps or depend on
+  current time, environment state, process state, or test order.
 
 - A default helper returns a complete valid fixture. Entity, DTO, event, and response fixture helpers take no arguments and use explicit `TEST_\\\*` constants; never pass a domain object or accept overrides. Create descriptive named, parameterless variants for different states instead of numeric suffixes.
 
@@ -48,7 +56,7 @@ These rules apply to every unit and integration test. Tests are short, readable,
 
 ## Assertions
 
-- Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`.
+- Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`, except for response fixtures loaded with `loadResponseFixture()`.
 
 - Use `toBe` for primitives and identity, and `toEqual` for complete objects, arrays, domain values, and DTOs.
 
@@ -92,7 +100,7 @@ These rules apply to every unit and integration test. Tests are short, readable,
 
 - Every application-level controller integration suite MUST import the production `AppModule` statically and compose the real application from `imports: [AppModule]`. Do not reconstruct a reduced application from controllers, services, or test modules, and do not use `jest.requireActual` as a substitute for ordinary static imports.
 - Apply the same validation-pipe configuration, global prefixes, exception mapping, authentication, authorization, tenant resolution, guards, middleware, interceptors, and security-sensitive bootstrap behavior as the production application. Reuse the production bootstrap configuration where feasible; explicit duplication is permitted only where the framework or a validation constraint requires it. Never disable a security boundary just to make a test pass.
-- Keep one `IntegrationTestContext` instance per integration specification, created in `beforeAll` and torn down in `afterAll`. In every `beforeEach`, the FIRST context operation MUST be `await ctx.createContext({ imports: [AppModule] })`; resolve the repository, publisher and all other production dependencies from `ctx.app` after that operation. The integration Jest project MUST initialize one controlled PostgreSQL container for the run and build its canonical schema template by applying every production migration. Each context owns an isolated PostgreSQL schema, restores its complete schema from that verified template before every test, and removes it during teardown. Database cleanup must cover tables, indexes, constraints, and schema objects; deleting only application rows is insufficient. The dedicated migration-runner integration specification MUST continue to verify the production migration path independently.
+- Keep one `IntegrationTestContext` instance per integration specification, created in `beforeAll` and torn down in `afterAll`. In every `beforeEach`, the FIRST context operation MUST be `await ctx.createContext({ imports: [AppModule] })`; resolve the repository, publisher and all other production dependencies from `ctx.app` after that operation. The integration Jest project MUST initialize one controlled PostgreSQL container for the run and build one canonical template database by applying every production migration. Each context owns an isolated PostgreSQL database cloned from that verified template before every test and removes it during teardown. Database cleanup must cover the complete database, including tables, indexes, constraints, and schema objects; deleting only application rows is insufficient. The dedicated migration-runner integration specification MUST continue to verify the production migration path independently in a separate temporary database on the shared PostgreSQL server.
 - Run integration persistence against controlled real backing services (for example, Testcontainers and a real database engine) instead of mocked repositories or persistent local services. Test data and state must not leak between tests. Use dynamic ports, observable readiness checks, and deterministic cleanup.
 - Obtain the actual `IdGenerator` and `DatetimeProvider` from the production DI container. Set narrowly scoped `jest.spyOn(provider, 'next')` and `jest.spyOn(provider, 'now')` outputs in `beforeEach`, with explicit production-format Snowflake IDs and realistic UTC timestamps. Spies control outputs on real DI-resolved providers; they MUST NOT replace these providers or alter other behaviors. Restore the spies after each test.
 - Treat the production DI context as the sole source of resolved application collaborators. Do not use `overrideProvider`, mock repositories, replace the publisher, or bypass production bootstrap for application integration tests. An isolated integration test of a specific transport adapter may use its own documented boundary-specific fixture, but is not a substitute for application integration coverage.
@@ -111,7 +119,7 @@ These rules apply to every unit and integration test. Tests are short, readable,
 
 - Import test infrastructure through `@test-lib/\\\*` and production code through `src/\\\*`. Tag integration suites with `[Integration]`.
 
-- Use the repository’s canonical `loadAsJson()` and `assertResponseWithFile()` file-contract helpers for request and response comparisons. Store scenario-named request, response and error contracts under `test/resources/<module>/{request,response,response-error}/`. Assert complete JSON without masking controlled IDs, UTC timestamps, tenant IDs or other deterministic fields. No snapshots or partial-body assertions may substitute for a complete stable JSON contract.
+- Use the repository’s canonical `loadAsJson()` and `loadResponseFixture()` file-contract helpers for request and response comparisons. Compare response bodies inside `soft.check` with `expect(actual.body).toEqual(loadResponseFixture(path))`; never pass `soft` or the response body to `loadResponseFixture()`. Store scenario-named request, response and error contracts under `test/resources/<module>/{request,response,response-error}/`. Assert complete JSON without masking controlled IDs, UTC timestamps, tenant IDs or other deterministic fields. No snapshots or partial-body assertions may substitute for a complete stable JSON contract.
 
 - Seed state only through domain repository contracts. Never call an application service, command handler, or HTTP endpoint to prepare another SUT. Read persisted state back through the repository.
 
@@ -243,7 +251,7 @@ Omit the 409 case only when the domain defines no removal guard.
 
 - Create one integration spec per controller and group scenarios by route. Order `it` blocks strictly as: ordinary happy path → other normal valid variants → validation/400 → missing dependency or target/404 → tenant isolation → domain conflict/409 → technical failure → edge and boundary cases. Finish every earlier group before starting the next, including inside nested `describe` blocks and `it.each` tables.
 
-- In `beforeAll`, create exactly one `IntegrationTestContext`. In every `beforeEach`, first call `await ctx.createContext({ imports: [AppModule] })` to restore the context's complete isolated PostgreSQL schema from the canonical migrated template, then resolve real repositories and deterministic DI providers from `ctx.app`, configure narrow ID/time spies, and create the tenant-scoped request factory. Restore spies in `afterEach` and tear down the context in `afterAll`.
+- In `beforeAll`, create exactly one `IntegrationTestContext`. In every `beforeEach`, first call `await ctx.createContext({ imports: [AppModule] })` to replace the context's isolated PostgreSQL database with a fresh clone of the canonical migrated template database, then resolve real repositories and deterministic DI providers from `ctx.app`, configure narrow ID/time spies, and create the tenant-scoped request factory. Restore spies in `afterEach` and tear down the context in `afterAll`.
 
 - Build `expected` before seed data. Seed the minimum state directly through repositories. Use a named helper for every alternate tenant, ID, state, unique key, timestamp, or business status.
 
