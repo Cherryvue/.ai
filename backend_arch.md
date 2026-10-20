@@ -49,7 +49,7 @@ Expected failures have stable, safe error codes and mappings. Never turn validat
 
 Repository query models MUST be classes extending `BuilderModel` in `core/domain/<module>.query.ts`. Repository interfaces MUST live in `core/domain/<module>.repository.ts`, explicitly declare every available method, and never extend a base repository interface. Repository services MUST be imported directly from `<module>-repository.service.ts`; adapter `<module>.repository.ts` files that only re-export a repository service are forbidden. The service implements the domain repository interface. Tables use plural physical names. Inject repository dependencies by their SCREAMING_SNAKE_CASE Symbol token and concrete dependencies by their class token.
 
-Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence. Every POST that creates a resource uses `@Location('/resources/:id')` and `LocationHeaderInterceptor`. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
+Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence. Every POST that creates a resource uses `@Location('/resources/:id')`. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
 
 ### Durable correctness
 
