@@ -1,3 +1,5 @@
+<!-- cspell:words Liquibase reslover -->
+
 # Backend work
 
 ## load when
@@ -57,12 +59,15 @@ Reusable code MAY move to `src/common-lib/<area>/domain` or
 `src/common-lib/<area>/adapter` only after at least two real consumers are
 confirmed. Do not promote a one-consumer helper.
 
-PostgreSQL migrations MUST be small, numbered TypeScript migrations with
-immutable `up` and `down` operations. The migration runner MUST execute them
-transactionally under an advisory lock and retain ordered history with a
-checksum. It MUST reject changed, missing, duplicate, or out-of-order applied
-migrations. Migration changes require real PostgreSQL integration coverage for
-up, down, checksum validation, history, rollback, and concurrent runners.
+PostgreSQL migrations MUST use Liquibase with the Groovy DSL and consist of
+small, numbered changesets with immutable forward and rollback operations.
+Liquibase MUST execute each changeset in a transaction, prevent concurrent
+runners, and retain ordered history with checksums. It MUST reject changed,
+missing, duplicate, or out-of-order applied changesets. Alternative migration
+runners and TypeScript migrations or SQL scripts executed outside Liquibase are
+forbidden. Migration changes require real PostgreSQL integration coverage for
+forward execution, rollback, checksum validation, history, and concurrent
+runners.
 
 Atomic write boundaries MUST use parameterless `@Transactional()` imported from
 `@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
