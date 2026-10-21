@@ -36,11 +36,11 @@ Controllers are transport adapters only: they MUST convert validated transport d
 
 ### Models, contracts, and failures
 
-Every class that represents data MUST extend `BuilderModel`, or an approved NF
-base class that already extends it, such as `MessageBase`. This includes domain
-models, persistence entities, commands, queries, events, and responses. HTTP requests are validated plain DTOs and do not extend `BuilderModel`.
-list items, and filters. `FilterableFields` and `SortableFields` are the only
-specialized exceptions.
+Every domain model, persistence entity, command, query, event, response, list
+item, filter, and sort class MUST extend `BuilderModel`, or an approved NF base
+class that already extends it, such as `MessageBase`. HTTP requests are
+validated plain DTOs and do not extend `BuilderModel`. `FilterableFields` and
+`SortableFields` are the only specialized exceptions.
 
 Model-to-persistence-entity converters MUST construct their target with
 `TargetEntity.builder()...build()`; `Builder(TargetEntity)` is forbidden.
