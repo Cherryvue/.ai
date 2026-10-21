@@ -38,7 +38,7 @@ Controllers are transport adapters only: they MUST convert validated transport d
 
 Every class that represents data MUST extend `BuilderModel`, or an approved NF
 base class that already extends it, such as `MessageBase`. This includes domain
-models, persistence entities, commands, queries, events, requests, responses,
+models, persistence entities, commands, queries, events, and responses. HTTP requests are validated plain DTOs and do not extend `BuilderModel`.
 list items, and filters. `FilterableFields` and `SortableFields` are the only
 specialized exceptions.
 
@@ -51,7 +51,7 @@ Expected failures have stable, safe error codes and mappings. Never turn validat
 
 Repository query models MUST be classes extending `BuilderModel` in `core/domain/<module>.query.ts`. Repository interfaces MUST live in `core/domain/<module>.repository.ts`, explicitly declare every available method, and never extend a base repository interface. Repository services MUST be imported directly from `<module>-repository.service.ts`; adapter `<module>.repository.ts` files that only re-export a repository service are forbidden. The service implements the domain repository interface. Tables use plural physical names. Inject repository dependencies by their SCREAMING_SNAKE_CASE Symbol token and concrete dependencies by their class token.
 
-Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence. Every POST that creates a resource uses `@Location('/resources/:id')`. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
+Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence. Every POST that creates a resource uses `@SetLocation('/resources/:id')` and `LocationHeaderInterceptor`. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
 
 ### Durable correctness
 
@@ -98,7 +98,7 @@ Repository adapters translate storage representation and uniqueness or referenti
 
 Repository methods that return one record which may be absent MUST return `Promise<Option<T>>` from `fp-ts/Option`; adapters return `O.some` or `O.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
 
-An optional single repository record is Promise<Option<T>>; collections and nullable fields remain their native collection/null contracts. pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage records, and translate storage failures; handlers own defaults, lifecycle, and access policy.
+An optional single repository record is Promise<Option<T>>; collections and nullable fields remain their native collection/null contracts. `update` and `deleteById` return `Option` for expected absence, which handlers map to application exceptions. pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage records, and translate storage failures; handlers own defaults, lifecycle, and access policy. Use `typeof TABLE.$inferSelect` for converter aliases and `InferSelectModel<typeof TABLE>` for implemented row shapes; they are equivalent Drizzle select-row representations.
 
 For queues and messages, preserve envelope identity and causal metadata across retry or dead-letter handling. Additive version evolution is the default; removal waits for consumer migration. Retry classification distinguishes transient dependency trouble from validation or domain rejection. Terminal failure has an observable code and sanitized diagnostic. Never emit a claim before the durable change that makes it true has committed.
 
