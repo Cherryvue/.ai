@@ -12,18 +12,19 @@ Verify required paths and authority before acting. Missing instructions, conflic
 
 Load every directly matching row and no unrelated scope. These selected files are the complete package context.
 
-| Task kind                                              | Scope                        |
-| ------------------------------------------------------ | ---------------------------- |
-| planning or plan revision                              | `plan.md`                    |
-| executing an approved plan                             | `plan_execution_rules.md`    |
-| completing a repository change                         | `final_simplicity_review.md` |
-| implementing or designing a code change                | `ponytail.md`                |
-| tests or validation planned, reviewed, changed, or run | `testing.md`                 |
-| diagnosis                                              | `debugging.md`               |
-| review or audit                                        | `review.md`                  |
-| operations                                             | `ops.md`                     |
-| backend code, contracts, persistence, events, or tests | `backend_arch.md`            |
-| frontend UI, routes, user flows, or tests              | `frontend_arch.md`           |
+| Task kind                                                   | Scope                            |
+| ----------------------------------------------------------- | -------------------------------- |
+| planning or plan revision                                   | `plan.md`                        |
+| executing an approved plan                                  | `plan_execution_rules.md`        |
+| completing a repository change                              | `final_simplicity_review.md`     |
+| implementing or designing a code change                     | `ponytail.md`                    |
+| tests or validation planned, reviewed, changed, or run      | `testing.md`                     |
+| diagnosis                                                   | `debugging.md`                   |
+| review or audit                                             | `review.md`                      |
+| operations                                                  | `ops.md`                         |
+| backend code, contracts, persistence, events, or tests      | `backend_arch.md`                |
+| operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
+| frontend UI, routes, user flows, or tests                   | `frontend_arch.md`               |
 
 Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. Assigned agents perform only their stage and the coordinator does not edit.
 
