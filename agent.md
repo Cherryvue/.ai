@@ -61,6 +61,10 @@ not boilerplate. This requirement is prospective and does not apply to
 technical, dependency-only or documentation-only work that does not change a
 module or feature's behaviour.
 
+### Release authority
+
+Never publish or create remotes, tags, or pull requests without explicit user authorization. Increase only the patch version unless the user explicitly directs a minor or major release. A change or release never authorizes updating downstream projects; migrate a consumer only when the user separately places it in scope.
+
 ### Release preflight
 
 Before any release action, enumerate every release-scoped repository and its owning current worktree. In every in-scope repository, the owning worktree MUST have zero staged, unstaged, and untracked changes, and all release contents, version changes, and manifest changes MUST already be committed in `HEAD`. Verify the intended branch, `HEAD`, and upstream relation for each repository before release.
