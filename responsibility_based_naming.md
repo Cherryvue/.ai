@@ -12,3 +12,9 @@ case role names. Generic `Service`, `Manager`, `Helper`, `Util`, `Utils`, and
 Framework and architectural classes are excluded only through explicit rule
 configuration. Tests, generated files and declaration files are excluded by
 their configured paths. Static rules do not replace semantic SRP review.
+
+The role registry at `packages/tooling/custom-eslint-rules/utils/responsibility-registry.js`
+is closed. Adding a role requires explicit approval and a matching canonical
+contract. Do not define local lookalike contracts, implement multiple primary
+roles, create artificial components, bypass a rule, or rename public APIs
+automatically. Review the real responsibility and SRP semantics separately.
