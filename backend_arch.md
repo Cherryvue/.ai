@@ -20,9 +20,9 @@ Authored backend method names MUST NOT end in `ByTenant`; accept tenant paramete
 
 ### Source layout
 
-Prefer generating new backend modules with `nf-cli`, then edit the generated code to meet the project requirements.
+Prefer generating new backend modules with the `nf` CLI shipped by `@cherryvue/nf-tooling`, then edit the generated code to meet the project requirements.
 
-Backend changes MUST use `nf-mcp` to discover and verify applicable `@cherryvue/nf-*` APIs before local implementation. A confirmed reusable NF gap MUST be implemented under `src/common-lib/<area>/domain` or `src/common-lib/<area>/adapter`, never copied into a feature; promote it to NF only after sufficient stable cross-feature reuse.
+Backend changes MUST use the `nf-mcp` server shipped by `@cherryvue/nf-tooling` to discover and verify applicable `@cherryvue/nf-*` APIs before local implementation. A confirmed reusable NF gap MUST be implemented under `src/common-lib/<area>/domain` or `src/common-lib/<area>/adapter`, never copied into a feature; promote it to NF only after sufficient stable cross-feature reuse.
 
 Imports form one contiguous block at the start of a source file and MUST be followed by exactly one blank line before the first declaration. Class constructors and methods MUST be separated by one blank line, as must consecutive methods. When a declaration has two or more decorators, every decorator MUST be on its own line directly above that declaration; inline decorator sequences are forbidden.
 
@@ -71,7 +71,7 @@ runners.
 
 Atomic write boundaries MUST use parameterless `@Transactional()` imported from
 `@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
-`UnitOfWork`; `UnitOfWork` remains an optional compatibility API.
+`UnitOfWork`.
 
 Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
 physical models and relationships, updating it whenever a table or foreign key
@@ -96,9 +96,21 @@ Parsing and validation happen before business use even when a transport or frame
 
 Repository adapters translate storage representation and uniqueness or referential failures into domain-facing outcomes without leaking driver objects. Use summaries or read models for list contracts rather than loading full state without need. Ensure filtering, ordering, and cursors are deterministic. A transaction contains every durable change a retry could otherwise observe halfway through. Workers claim work atomically, persist attempt or lease state when needed, and recover safely after interruption.
 
-Repository methods that return one record which may be absent MUST return `Promise<Option<T>>` from `fp-ts/Option`; adapters return `O.some` or `O.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
+Repository methods that return one record which may be absent MUST return
+`Effect<Option<T>, Error>` using Effect's `Option`; adapters return
+`Option.some` or `Option.none` and callers handle both cases explicitly. Empty
+collections remain collections, and nullable fields or optional arguments do
+not become `Option` without an absent-record boundary.
 
-An optional single repository record is Promise<Option<T>>; collections and nullable fields remain their native collection/null contracts. `update` and `deleteById` return `Option` for expected absence, which handlers map to application exceptions. pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage records, and translate storage failures; handlers own defaults, lifecycle, and access policy. Use `typeof TABLE.$inferSelect` for converter aliases and `InferSelectModel<typeof TABLE>` for implemented row shapes; they are equivalent Drizzle select-row representations.
+An optional single repository record is `Effect<Option<T>, Error>`; collections
+and nullable fields remain their native collection/null contracts. `update` and
+`deleteById` return the same effectful optional result for expected absence,
+which handlers map to application exceptions. pgTable declarations belong in
+src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage
+records, and translate storage failures; handlers own defaults, lifecycle, and
+access policy. Use `typeof TABLE.$inferSelect` for converter aliases and
+`InferSelectModel<typeof TABLE>` for implemented row shapes; they are
+equivalent Drizzle select-row representations.
 
 For queues and messages, preserve envelope identity and causal metadata across retry or dead-letter handling. Additive version evolution is the default; removal waits for consumer migration. Retry classification distinguishes transient dependency trouble from validation or domain rejection. Terminal failure has an observable code and sanitized diagnostic. Never emit a claim before the durable change that makes it true has committed.
 
