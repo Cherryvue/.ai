@@ -1,0 +1,15 @@
+## Assertions
+
+- Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`, except for response fixtures loaded with `loadResponseFixture()`.
+
+- Use `toBe` for primitives and identity, and `toEqual` for complete objects, arrays, domain values, and DTOs.
+
+- Every positive mock-call argument assertion uses `toHaveBeenNthCalledWith` with an explicit one-based call position. Never use `toHaveBeenCalledWith`, and never pair `toHaveBeenNthCalledWith` with a separate `toHaveBeenCalledTimes`; use `toHaveBeenCalledTimes` only when the call count itself is the contract and the arguments are intentionally irrelevant.
+
+- Compare full ordered arrays and full response payloads. For integration contracts, store exact, scenario-named JSON files under `test/resources/<module>/{request,response,response-error}/`; load request fixtures and assert response/error bodies with the repository’s canonical file-contract utilities. Assert every controlled Snowflake ID, timestamp, and other deterministic value exactly; NEVER normalize, strip, mask, or replace these fields before comparison. Do not inspect individual elements/fields, use partial matchers, optional chaining, or snapshots when an explicit full expectation is practical.
+
+- Assert observable public behavior: returned values, errors, state, events, persistence, transactions, authorization, tenant isolation, and visible side effects. Prefer boundary integration tests where they prove real collaboration; use unit tests for converters and genuinely complex behavior not already verified at the public boundary. Do not assert private steps, framework behavior, irrelevant calls, or exact call counts unless the contract requires them.
+
+- Every application behavior that emits a message must use a call-through spy on the real `MessagePublisher#send` and compare the complete emitted message plus its routing key at its explicit call position. Do not assert the call count separately and do not add a test-only receiving handler to verify delivery; transport delivery is owned by the messaging dependency.
+
+- For HTTP/RPC/CLI/message responses, capture the response, assert status/metadata separately, then compare the complete payload. Create endpoints verify `Location`; list endpoints verify `x-total-count`, `x-per-page`, and `cache-control: no-cache`, and by-ID reads verify `cache-control: no-cache`.

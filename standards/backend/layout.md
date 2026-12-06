@@ -1,0 +1,9 @@
+### Source layout
+
+Prefer generating new backend modules with `nf-cli`, then edit the generated code to meet the project requirements.
+
+Backend changes MUST use `nf-mcp` to discover and verify applicable `@cherryvue/nf-*` APIs before local implementation. A confirmed reusable NF gap MUST be implemented under `src/common-lib/<area>/domain` or `src/common-lib/<area>/adapter`, never copied into a feature; promote it to NF only after sufficient stable cross-feature reuse.
+
+Imports form one contiguous block at the start of a source file and MUST be followed by exactly one blank line before the first declaration. Class constructors and methods MUST be separated by one blank line, as must consecutive methods. When a declaration has two or more decorators, every decorator MUST be on its own line directly above that declaration; inline decorator sequences are forbidden.
+
+Author-owned backend names and paths MUST NOT contain resolve or resolver, except required third-party assertion APIs. Imports form one block followed by one blank line; class methods and decorators use separate lines.
