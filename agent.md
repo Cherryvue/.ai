@@ -22,6 +22,10 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Operations | `ops.md` |
 | Backend / frontend | `backend_arch.md` / `frontend_arch.md` |
 | Tests or validation | `testing.md` |
+| Using, extending, reviewing, or upgrading a framework dependency | `framework_contracts.md` |
+| Generating an NF module or operation | `skills/nf-module-generation/SKILL.md` |
+| Generating a Design System module | `skills/design-system-module-generation/SKILL.md` |
+| Upgrading NF or the Design System | `skills/framework-upgrade/SKILL.md` |
 | Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
 | Completing any repository change | `final_simplicity_review.md` |
 
@@ -31,11 +35,15 @@ For testing, always read layout, body, fixtures, assertions, determinism, covera
 
 Classify a repository change before work. Explicit Plan Mode or a plan-only request stays read-only and uses the compact or full format below.
 
-- **Small/local:** direct implementation without a planner only when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, no risk flag applies, and no nearer instruction requires two-stage execution.
-- **Medium:** everything not small/local or large/risky. Use a compact planner then implementer. Request planner reasoning `low`; fall back to `medium` only when `low` is unavailable and `medium` is supported. A host-pinned custom role is authoritative and cannot be overridden locally; report that limit once rather than working around it.
-- **Large/risky:** use the full sequential planner then implementer path for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture.
+- **Small/local:** direct implementation without a planner only when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, no risk flag applies, and no nearer instruction requires two-stage execution. Spawn budget: 0.
+- **Medium:** everything not small/local or large/risky. Use a compact planner then implementer. Spawn budget: 2. Request planner reasoning `low`; fall back to `medium` only when `low` is unavailable and `medium` is supported. A host-pinned custom role is authoritative and cannot be overridden locally; report that limit once rather than working around it.
+- **Large/risky:** use the full sequential planner then implementer path for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture. Spawn budget: 3; an approved cross-repository work package has budget 4.
 
 Risk flags override apparent simplicity. Ambiguous classification defaults to large/risky. Planners start in the user-indicated package and inspect outside it only for a directly required instruction, contract, producer, or consumer; record each exception in the handoff.
+
+A skill is a procedure, not an agent. Only the coordinator delegates. Do not spawn a worker per skill, file, layer, test, or final simplicity review; reuse the assigned implementer for dependent work and in-scope remediation. An additional worker needs an independent scope and a named risk or mandatory review. Obtain approval before exceeding the lifetime budget without bypassing required role separation. Prefer the least costly host-supported reasoning that resolves the task: medium for ordinary implementation/review and high only for material unresolved design, security, concurrency, or durable-state risk.
+
+Diagnose a failure before retrying. Make at most two corrective retries for the same command/step, root cause or diagnostic identifier, and affected location. Reuse the responsible worker. A material evidence change stops execution for the smallest plan revision; a retry limit never waives a quality gate.
 
 ## Context and tools
 

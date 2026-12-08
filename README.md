@@ -20,9 +20,26 @@ Global installation targets `~/.agents/skills/`; project installation targets `.
 
 The existing [project bootstrap](project/AGENTS.md) remains required. [agent.md](agent.md) and [project.md](project.md) govern task work even when a skill is explicitly invoked. Without native skill discovery, the router reads the same instructions directly.
 
+## Framework contracts
+
+When work depends on NF or the Design System, load
+[framework_contracts.md](framework_contracts.md). Resolve the installed
+artifact and query its exact public contract before inspecting framework
+source. `nf contract` and `cherryvue-ds contract` are used when available;
+older installed versions fall back to their public declarations and documented
+exports. Missing or version-mismatched contract evidence is reported as a
+blocker, not guessed. Framework owners may inspect their own source for a
+recorded contract gap.
+
 ## Invoking skills
 
 Codex can select skills implicitly from their descriptions or explicitly through a skill mention such as `$plan-task`. Explicit selection is useful when requesting a particular deliverable, restricting an agent to a role, or executing an approved plan. A mention selects a procedure; it does not grant authority, bypass task sizing or guarantee a separate agent is launched.
+
+A skill is a reusable procedure. An agent is a separately assigned role. The
+task class in `agent.md` sets the default lifetime delegation budget: 0 for
+Small/local, 2 for Medium, 3 for Large/risky, and 4 for an approved
+cross-repository work package. Do not assign an agent per skill, file, or
+check.
 
 ```text
 $write-unit-tests Add coverage for the existing OrderConverter.
@@ -46,6 +63,9 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | [write-unit-tests](skills/write-unit-tests/SKILL.md) | Isolated public behavior, converters, complex pure logic | Deterministic unit tests and focused validation |
 | [write-integration-tests](skills/write-integration-tests/SKILL.md) | HTTP, persistence, messaging or real application boundaries | Production-composed integration tests, isolated state and contract coverage |
 | [review-tests](skills/review-tests/SKILL.md) | Audit existing or newly added tests | Evidence-backed coverage, assertion, fixture and composition findings |
+| [nf-module-generation](skills/nf-module-generation/SKILL.md) | Generate an NF module or targeted scaffold | Contract-checked preview, conflict safety and generated gates |
+| [design-system-module-generation](skills/design-system-module-generation/SKILL.md) | Generate a Design System marker or entity | Previewed artifact with public component contracts |
+| [framework-upgrade](skills/framework-upgrade/SKILL.md) | Upgrade NF or Design System dependencies | Exact-version comparison, compatibility checks and required gates |
 
 ### Choosing overlapping skills
 
@@ -152,8 +172,14 @@ Keep skill descriptions concise and distinct. Prefer references to the authorita
 
 ```bash
 python3 scripts/validate.py
+python3 -m unittest scripts/test_validate.py
 ```
 
-Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks skill metadata and selected document references, not agent compliance or product code correctness. When adding a skill, update this catalog, keep its name and directory aligned, avoid overlapping triggers, and verify installation/discovery in the intended environment.
+Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the thirteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
 
 Benchmark equivalent tasks with the same model, reasoning level and cache conditions before claiming token savings. Compare input, cached and output tokens, tool calls, task correctness and validation outcomes. See the [Codex skills documentation](https://developers.openai.com/codex/skills) for host-specific discovery and invocation details.
+
+Record framework version/artifact identity, contract queries, spawned agents,
+retries, tool calls, output bytes, elapsed time, acceptance, and gate results.
+Use medians and ranges over repeated comparable cases; bytes and tool calls are
+proxies when token telemetry is unavailable.

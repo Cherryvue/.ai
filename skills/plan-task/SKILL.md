@@ -8,3 +8,5 @@ description: Create or revise a read-only implementation plan for medium or risk
 Locate the package root from this skill's directory (two levels above it, resolving symlinks). Follow the governing `agent.md` and `project.md` if not already loaded. All paths below are relative to that root.
 
 Read `plan.md` from the package root. Classify using `agent.md`, inspect only necessary evidence, and produce the prescribed plan and status marker. Do not implement.
+
+For framework work, record the installed package version and exact public-contract keys; use the contract-first procedure in `framework_contracts.md`.

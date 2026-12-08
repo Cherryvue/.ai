@@ -8,6 +8,8 @@ Implementing or reviewing UI, routes, client data flows, user interactions, fron
 
 Use the existing Design System, route/data patterns and package APIs. Prefer explicit, readable local code; do not add abstractions, wrappers, hooks, providers, dependencies, caches or refactors without a present benefit. Never import runtime APIs from package roots, internal paths or `dist` when the documented public entry point exists.
 
+For a framework dependency, load `framework_contracts.md`, resolve the installed artifact and query its public contract before reading framework source. Use framework-owner source only for owner work or a recorded contract gap.
+
 Reuse components and tokens before creating equivalents. Do not extract JSX merely because it can be extracted, create generic forwarding wrappers, or replace working behaviour solely for local neatness. Fix lint/conformance failures at the source; never silence them.
 
 ## Layout and accessibility

@@ -24,6 +24,7 @@ Use these sections, in order, for medium work and requested small/local plans:
 
 ## Evidence
 - `<path[:symbol]>` — <current fact and any narrow exploration exception>
+- Dependency evidence identifies resolved package/version/origin and relevant public contract entry IDs; record a contract gap or framework-owner source exception explicitly.
 
 ## Affected files and exact changes
 - `<path[:symbol]>` — <add/change/remove/preserve and expected result>
@@ -57,6 +58,7 @@ Use these sections, in order, for large/risky work. Include compatibility, migra
 
 ## Evidence and decisions
 - `<path[:symbol]>` — <verified fact>
+- Dependency evidence identifies resolved package/version/origin and relevant public contract entry IDs.
 - Decision: <selected approach and why>
 - Assumptions or open questions: <none or exact blocker>
 
