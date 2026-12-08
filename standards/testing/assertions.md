@@ -2,7 +2,13 @@
 
 - Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`, except for response fixtures loaded with `loadResponseFixture()`.
 
-- Use `toBe` for primitives and identity, and `toEqual` for complete objects, arrays, domain values, and DTOs.
+- Use `toEqual` for values, including objects, arrays, domain values, and DTOs. `toBe` is allowed only with a string, number, bigint, boolean, `null`, `undefined`, or interpolation-free template literal. Assert exact constructor identity with `toHaveProperty('constructor', ExpectedClass)`.
+
+- Construct typed expected models and events with builders, not raw complete object literals.
+
+- Assert published messages on `publisher.send` itself, never on a detached `jest.spyOn(..., 'send')` handle.
+
+- Resolve Supertest `Test` values through their Promise API before awaiting; never await a known non-Thenable value.
 
 - Every positive mock-call argument assertion uses `toHaveBeenNthCalledWith` with an explicit one-based call position. Never use `toHaveBeenCalledWith`, and never pair `toHaveBeenNthCalledWith` with a separate `toHaveBeenCalledTimes`; use `toHaveBeenCalledTimes` only when the call count itself is the contract and the arguments are intentionally irrelevant.
 

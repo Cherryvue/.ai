@@ -22,6 +22,7 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Operations | `ops.md` |
 | Backend / frontend | `backend_arch.md` / `frontend_arch.md` |
 | Tests or validation | `testing.md` |
+| Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
 | Completing any repository change | `final_simplicity_review.md` |
 
 For testing, always read layout, body, fixtures, assertions, determinism, coverage and execution sections when writing or reviewing tests; read build and NF gates whenever applicable. For backend, read naming, layout and boundaries when implementing backend code, and every section governing affected contracts, storage, integrations or boundaries. Load both technical scopes only for genuine cross-cutting work. Never apply `ponytail.md` to changes to this package. Planning is read-only. Assigned agents perform only their stage; the coordinator does not edit.
@@ -38,15 +39,19 @@ Risk flags override apparent simplicity. Ambiguous classification defaults to la
 
 ## Context and tools
 
-Start with the task and mandatory package context. Escalate only for a named uncertainty: direct code or contract, relevant historical decision, neighboring consumer, then broad analysis as a last resort. Search before reading; inspect symbols, filenames, references, manifests, and maps before opening long files or directories. Do not recursively explore merely for confidence, reread unchanged material, or duplicate established discovery. A planner's evidence map must name the exact paths and symbols needed by the implementer.
+Start with the task and mandatory package context. Escalate only for a named uncertainty: direct code or contract, relevant historical decision, neighboring consumer, then broad analysis as a last resort. Search before reading; inspect symbols, filenames, references, manifests, and maps before opening long files or directories. Do not recursively explore merely for confidence, reread unchanged material, or duplicate established discovery. A planner's evidence map must name the exact paths and symbols needed by the implementer. Discover ownership, entry points, direct consumers, existing patterns, worktree state, and validation once per task; reuse those findings while their evidence remains unchanged. Every additional search must resolve a named uncertainty. Stop discovery once the implementation and its proof are clear.
 
-Use historical memory only when it can materially change a decision. Make one precise query, retrieve at most five relevant observations, prefer decisions and constraints over conversation history, and never treat memory as a substitute for live evidence. Keep command output scoped: filter logs, histories, directories, generated material, and failures to the useful rows; rerun an overbroad command with narrower filters.
+Use historical memory only when it can materially change a decision. Make one precise query, retrieve at most five relevant observations, prefer decisions and constraints over conversation history, and never treat memory as a substitute for live evidence. Keep command output scoped: filter logs, histories, directories, generated material, and failures to the useful rows; rerun an overbroad command with narrower filters. Request matching symbols and bounded excerpts rather than entire source files, directory trees, or logs; complete reads explicitly required by instructions remain mandatory. Batch independent lookups and avoid emitting content already established in the task context.
+
+Keep this file as the operational router and put subject-specific requirements in their owning scopes. Maintain one authoritative statement of each rule; reference it instead of copying it across package files. Load only mandatory bootstrap files and directly matching scopes. Do not add a separate planning stage or delegate a small/local task unless an applicable instruction requires it. Token savings never waive safety rules, required reads, acceptance criteria, or validation gates.
 
 ## Workflow and validation
 
-Before changing a target, confirm the plan fits current files, inspect status, preserve unrelated work, identify callers/consumers and interfaces, and define the smallest justified validation. Implement the approved change without redesigning it. Format only changed code files with the existing project formatter. Review the scoped diff before escalating validation.
+Before changing a target, confirm the plan fits current files, inspect status, preserve unrelated work, identify callers/consumers and interfaces, and define the smallest justified validation. Before the first code edit, resolve the effective ESLint configuration for the target files, including inherited presets and file-specific overrides. Read the relevant custom-rule guidance and concise valid examples; inspect a rule implementation only when its required behavior remains unclear. Write compliant code from the first edit instead of relying on lint failures to discover conventions. Do not load documentation for unrelated rules.
 
-Validate progressively: static/diff reasoning, directly affected check, module boundary, relevant integration, then the broadest final gate justified by blast radius or policy. Do not repeat expensive checks without a relevant change. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
+Implement the approved change without redesigning it. Format only changed code files with the existing project formatter. Review the scoped diff before escalating validation.
+
+Validate progressively: static/diff reasoning, directly affected check, module boundary, relevant integration, then the broadest final gate justified by blast radius or policy. After the first coherent code change, run the narrowest applicable lint check and fix violations before repeating the pattern elsewhere. Reuse a lint result only while its files, configuration, and relevant environment are unchanged; it does not replace a mandatory final gate. Run each required final gate under one owner and reuse its documented result while that evidence remains valid. Repeat a passing check only after a relevant change or a newly identified concern. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
 
 NF packages and generated consumers MUST run the canonical verifier with zero findings and zero suppressions. For an NF upgrade, run the separate MCP validation and inspect its nested report; a wrapper exit code is insufficient.
 
@@ -59,6 +64,10 @@ or feature change; it records concrete requirements, contracts and invariants,
 not boilerplate. This requirement is prospective and does not apply to
 technical, dependency-only or documentation-only work that does not change a
 module or feature's behaviour.
+
+### Release authority
+
+Never publish or create remotes, tags, or pull requests without explicit user authorization. Increase only the patch version unless the user explicitly directs a minor or major release. A change or release never authorizes updating downstream projects; migrate a consumer only when the user separately places it in scope.
 
 ### Release preflight
 

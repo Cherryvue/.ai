@@ -16,7 +16,7 @@ runners.
 
 Atomic write boundaries MUST use parameterless `@Transactional()` imported from
 `@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
-`UnitOfWork`; `UnitOfWork` remains an optional compatibility API.
+`UnitOfWork`.
 
 Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
 physical models and relationships, updating it whenever a table or foreign key
