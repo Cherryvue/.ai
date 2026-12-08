@@ -58,7 +58,13 @@ These rules apply to every unit and integration test. Tests are short, readable,
 
 - Store the value under test in `const actual` before asserting. Store every structural expectation in `const expected` during prepare; never build it inline inside `toEqual`, except for response fixtures loaded with `loadResponseFixture()`.
 
-- Use `toBe` for primitives and identity, and `toEqual` for complete objects, arrays, domain values, and DTOs.
+- Use `toEqual` for values, including objects, arrays, domain values, and DTOs. `toBe` is allowed only with a string, number, bigint, boolean, `null`, `undefined`, or interpolation-free template literal. Assert exact constructor identity with `toHaveProperty('constructor', ExpectedClass)`.
+
+- Construct typed expected models and events with builders, not raw complete object literals.
+
+- Assert published messages on `publisher.send` itself, never on a detached `jest.spyOn(..., 'send')` handle.
+
+- Resolve Supertest `Test` values through their Promise API before awaiting; never await a known non-Thenable value.
 
 - Every positive mock-call argument assertion uses `toHaveBeenNthCalledWith` with an explicit one-based call position. Never use `toHaveBeenCalledWith`, and never pair `toHaveBeenNthCalledWith` with a separate `toHaveBeenCalledTimes`; use `toHaveBeenCalledTimes` only when the call count itself is the contract and the arguments are intentionally irrelevant.
 
@@ -312,6 +318,6 @@ Omit the 409 case only when the domain defines no removal guard.
 ## NF architecture, lint, and quality gate
 
 - All source and test files MUST comply with the repository's canonical NF architecture rules, ESLint configuration, formatting, and TypeScript checks. Test presets may exempt `typed-identifier-name` where the canonical NF configuration expressly permits it; do not add ad-hoc suppressions in test files.
-- NF verification is complete only with **zero findings and zero suppressions**. Do not add `eslint-disable`, TypeScript error suppressions, NF suppressions, exclusions, weakened lint rules, or skipped checks to obtain a green result. Fix the underlying source or test violation instead.
+- NF verification is complete only with **zero findings and zero suppressions**. Do not add `eslint-disable`, TypeScript error suppressions, NF suppressions, exclusions, weakened lint rules, or skipped checks to obtain a green result. Fix the underlying source or test violation instead. Configuration cannot disable an individual rule; a local `nf-allow(<rule-id>): <reason>` annotation is the only auditable exception mechanism and requires explicit user authorization.
 - Run the repository's mandatory NF and build gates verbatim for the changed scope. In particular, when `src/` or `test/` changes, `pnpm build-check` remains mandatory after the edit cycle, alongside focused relevant tests. A green targeted test is not a substitute for passing the NF gates.
 - Report the exact commands actually executed, whether each gate passed, and any environment-dependent gate not executed. Never claim compliance based solely on an unexecuted checklist.
