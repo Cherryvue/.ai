@@ -10,23 +10,22 @@ Verify required paths and authority before acting. Missing instructions, conflic
 
 ## Router
 
-Load every directly matching row and no unrelated scope. These selected files are the complete package context.
+Load matching scopes only. Use installed skills for procedures; if unavailable, read the same instructions directly from this package. Skills never override mandatory policies. Read indexes before specialized sections.
 
-| Task kind                                                   | Scope                            |
-| ----------------------------------------------------------- | -------------------------------- |
-| planning or plan revision                                   | `plan.md`                        |
-| executing an approved plan                                  | `plan_execution_rules.md`        |
-| completing a repository change                              | `final_simplicity_review.md`     |
-| implementing or designing a code change                     | `ponytail.md`                    |
-| tests or validation planned, reviewed, changed, or run      | `testing.md`                     |
-| diagnosis                                                   | `debugging.md`                   |
-| review or audit                                             | `review.md`                      |
-| operations                                                  | `ops.md`                         |
-| backend code, contracts, persistence, events, or tests      | `backend_arch.md`                |
-| operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
-| frontend UI, routes, user flows, or tests                   | `frontend_arch.md`               |
+| Task | Required scope |
+| --- | --- |
+| Planning | `skills/plan-task/SKILL.md` |
+| Approved plan | `skills/execute-plan/SKILL.md` |
+| Code implementation | `skills/implement-feature/SKILL.md` |
+| Diagnosis | `skills/diagnose-defect/SKILL.md` |
+| Review | `skills/code-review/SKILL.md` |
+| Operations | `ops.md` |
+| Backend / frontend | `backend_arch.md` / `frontend_arch.md` |
+| Tests or validation | `testing.md` |
+| Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
+| Completing any repository change | `final_simplicity_review.md` |
 
-Import both technical scopes only for genuine cross-cutting work. A code change normally imports `ponytail.md`, `testing.md`, and its matching technical scope. Never load or apply `ponytail.md` when modifying this `.ai/` package. Planning is read-only. Assigned agents perform only their stage and the coordinator does not edit.
+For testing, always read layout, body, fixtures, assertions, determinism, coverage and execution sections when writing or reviewing tests; read build and NF gates whenever applicable. For backend, read naming, layout and boundaries when implementing backend code, and every section governing affected contracts, storage, integrations or boundaries. Load both technical scopes only for genuine cross-cutting work. Never apply `ponytail.md` to changes to this package. Planning is read-only. Assigned agents perform only their stage; the coordinator does not edit.
 
 ## Task sizing and orchestration
 
