@@ -1,6 +1,7 @@
 # Final Simplicity Review
 
-Before declaring the task complete, inspect the diff and answer internally:
+Before declaring the task complete, the current authorized implementer inspects
+the diff and answers internally:
 
 1. Did I modify anything outside the task?
 2. Did I create an abstraction used only once?
@@ -16,3 +17,6 @@ Before declaring the task complete, inspect the diff and answer internally:
 Remove unnecessary code before finishing.
 
 Do not perform unrelated improvements.
+
+Revalidate a check only when a later relevant change invalidates its evidence.
+This review is not a reason to spawn another agent.

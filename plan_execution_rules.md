@@ -2,6 +2,10 @@
 
 The approved plan is an implementation contract.
 
+Reuse the planner's dependency identity and contract keys. Recheck only when
+the relevant version, artifact, referenced file, configuration, or direct
+contract has drifted. Do not broaden discovery after an unchanged handoff.
+
 The agent MUST:
 
 1. execute steps in the specified order;
@@ -22,3 +26,7 @@ Instead describe:
 - what assumption was incorrect;
 - why the current step cannot be completed;
 - the smallest required plan modification.
+
+A missing, mismatched, or materially incomplete public contract is a blocker
+or a documented narrow framework-owner exception; it never authorizes a guess
+or an unrecorded new implementation step.

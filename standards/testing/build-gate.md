@@ -7,3 +7,6 @@
 - Do not suppress, ignore, downgrade, or defer an error merely to finish the cycle.
 
 - When files in `src/` or `test/` changed, `pnpm build-check` is mandatory in addition to the targeted tests; it does not authorize or replace a full test suite.
+
+- The plan names one owner for each final gate. Reuse a passing result only while
+  its files, configuration, and relevant environment remain unchanged.

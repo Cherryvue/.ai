@@ -9,6 +9,7 @@ Backend code, contracts, persistence, events, runtime work, or backend tests are
 ## load with
 
 Load the matching task scope and `testing.md` for a change; use `plan.md` before an unassigned mutation.
+When a framework dependency is involved, also load `framework_contracts.md` and use its exact installed public contract before framework source.
 
 ## rules
 
