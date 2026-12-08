@@ -89,7 +89,7 @@ During implementation, keep each edit attributable to an acceptance criterion. P
 
 After implementation, inspect the final diff for accidental scope expansion, stale references, duplicate paths, dead alternatives, unsafe diagnostics, missing cleanup, and unvalidated call sites. A passing command does not excuse a mismatch with the requested behavior. A clean diff does not excuse missing evidence. Completion means the approved result and its justified evidence agree.
 
-The package budget is not a quota: retain unique safety and architecture rules. Target 5,000--8,000 words; hard limits are 8,000 words, 1,900 nonblank lines total, and 230 physical lines per file.
+The package budget is not a quota: retain unique safety and architecture rules. It counts the instruction files an agent loads for a task and excludes `README.md`, which documents installation and skill selection for people rather than instructing a task. Target 5,000--8,000 words; hard limits are 8,000 words, 1,900 nonblank lines total, and 230 physical lines per file.
 
 ## Stop Condition
 
