@@ -63,6 +63,9 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | [write-unit-tests](skills/write-unit-tests/SKILL.md) | Isolated public behavior, converters, complex pure logic | Deterministic unit tests and focused validation |
 | [write-integration-tests](skills/write-integration-tests/SKILL.md) | HTTP, persistence, messaging or real application boundaries | Production-composed integration tests, isolated state and contract coverage |
 | [review-tests](skills/review-tests/SKILL.md) | Audit existing or newly added tests | Evidence-backed coverage, assertion, fixture and composition findings |
+| [nf-module-generation](skills/nf-module-generation/SKILL.md) | Generate an NF module or targeted scaffold | Contract-checked preview, conflict safety and generated gates |
+| [design-system-module-generation](skills/design-system-module-generation/SKILL.md) | Generate a Design System marker or entity | Previewed artifact with public component contracts |
+| [framework-upgrade](skills/framework-upgrade/SKILL.md) | Upgrade NF or Design System dependencies | Exact-version comparison, compatibility checks and required gates |
 
 ### Choosing overlapping skills
 
@@ -169,9 +172,10 @@ Keep skill descriptions concise and distinct. Prefer references to the authorita
 
 ```bash
 python3 scripts/validate.py
+python3 -m unittest scripts/test_validate.py
 ```
 
-Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks skill metadata and selected document references, not agent compliance or product code correctness. When adding a skill, update this catalog, keep its name and directory aligned, avoid overlapping triggers, and verify installation/discovery in the intended environment.
+Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the thirteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
 
 Benchmark equivalent tasks with the same model, reasoning level and cache conditions before claiming token savings. Compare input, cached and output tokens, tool calls, task correctness and validation outcomes. See the [Codex skills documentation](https://developers.openai.com/codex/skills) for host-specific discovery and invocation details.
 

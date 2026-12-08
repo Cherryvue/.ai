@@ -8,3 +8,5 @@ description: Create or update unit tests, including converter tests, using proje
 Locate the package root from this skill's directory (two levels above it, resolving symlinks). Follow the governing `agent.md` and `project.md` if not already loaded. All paths below are relative to that root.
 
 Read the testing index and mandatory common sections, then `standards/testing/unit.md`. Apply relevant technical standards. Cover distinct public behaviors with deterministic complete expectations; run focused validation.
+
+Use the installed framework's intended helper or public contract, never a lookalike test double.

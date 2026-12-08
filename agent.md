@@ -23,6 +23,9 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Backend / frontend | `backend_arch.md` / `frontend_arch.md` |
 | Tests or validation | `testing.md` |
 | Using, extending, reviewing, or upgrading a framework dependency | `framework_contracts.md` |
+| Generating an NF module or operation | `skills/nf-module-generation/SKILL.md` |
+| Generating a Design System module | `skills/design-system-module-generation/SKILL.md` |
+| Upgrading NF or the Design System | `skills/framework-upgrade/SKILL.md` |
 | Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
 | Completing any repository change | `final_simplicity_review.md` |
 
