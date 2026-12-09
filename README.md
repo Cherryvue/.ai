@@ -35,11 +35,11 @@ recorded contract gap.
 
 Codex can select skills implicitly from their descriptions or explicitly through a skill mention such as `$plan-task`. Explicit selection is useful when requesting a particular deliverable, restricting an agent to a role, or executing an approved plan. A mention selects a procedure; it does not grant authority, bypass task sizing or guarantee a separate agent is launched.
 
-A skill is a reusable procedure. An agent is a separately assigned role. The
-task class in `agent.md` sets the default lifetime delegation budget: 0 for
-Small/local, 2 for Medium, 3 for Large/risky, and 4 for an approved
-cross-repository work package. Do not assign an agent per skill, file, or
-check.
+A skill is a reusable procedure. An agent is a separately assigned role. By
+default one agent plans, implements, and validates the task without subagents,
+regardless of task class. For an exceptionally large task, the agent may ask
+permission to delegate only after proposing the exact number, roles, and
+responsibilities of the additional agents. No subagent starts before approval.
 
 ```text
 $write-unit-tests Add coverage for the existing OrderConverter.
@@ -80,12 +80,12 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | --- | --- |
 | Small/local | Direct implementation (or fix/test skill), focused validation, final simplicity check |
 | Medium | Compact plan, ordered implementation, relevant tests and final checks |
-| Large/risky | Full sequential planner then implementer, dependency-ordered steps, risk-specific validation and final checks |
+| Large/risky | Full plan, direct implementation in dependency order, risk-specific validation and final checks |
 | Plan only | Read-only planning; stop after the prescribed status marker |
 | Diagnosis only | Read-only diagnosis; stop after reporting evidence and fix boundary |
 | Review only | Findings and residual risks; no edits unless requested |
 
-The classification rules in agent.md are authoritative. Cross-package public contracts, migrations, durable data, authorization, concurrency, asynchronous delivery, infrastructure, releases and unresolved architecture require the large/risky path regardless of apparent code size. Explicit Plan Mode remains read-only. Where the host supports separate planner and implementer roles, preserve that separation; the coordinator does not edit. A skill is not a subagent or orchestration engine.
+The classification rules in agent.md are authoritative. Cross-package public contracts, migrations, durable data, authorization, concurrency, asynchronous delivery, infrastructure, releases and unresolved architecture require the large/risky plan regardless of apparent code size. Explicit Plan Mode remains read-only. The same agent normally executes the plan; separate roles require the user's explicit approval under the exceptionally-large-task rule. A skill is not a subagent or orchestration engine.
 
 ## Planning large, multi-stage implementations
 
@@ -99,7 +99,7 @@ For each meaningful stage specify:
 - Exact validation command and expected outcome; include applicable `.codex/two-stage.toml` commands verbatim.
 - Acceptance criteria and blocking conditions that can be verified before progressing.
 
-Resolve architectural choices in planning, not implementation. The planner provides the evidence map with exact paths and symbols but does not write production code. Do not require the planner to load every execution skill in full: read applicable standards needed for design decisions and record which procedures the implementer should load when their stage starts.
+Resolve architectural choices in planning, not implementation. The read-only plan provides the evidence map with exact paths and symbols. Load the applicable standards needed for design decisions and record which procedures to use during implementation.
 
 ### Example: transactional inventory reservation with asynchronous event publication
 
@@ -146,7 +146,7 @@ The approved plan can also be stored at an explicitly chosen path. It is distinc
 
 A handoff is a concise transfer of verified decisions and evidence between stages or agents. Carry the approved plan, evidence map, affected paths, completed checks, remaining steps and blockers. Do not copy transcripts or all reference documents into each handoff. Recheck current worktree status and referenced targets; rediscover broadly only when evidence has changed or is missing.
 
-The implementer follows [plan_execution_rules.md](plan_execution_rules.md). Do not silently skip, reorder or add steps. If execution invalidates a material assumption, stop, explain the failed assumption and request the smallest plan revision. A checkpoint does not itself authorize a new external operation. Do not parallelize dependent steps or introduce separate agent roles merely because multiple skills are listed.
+The agent executing the plan follows [plan_execution_rules.md](plan_execution_rules.md). Do not silently skip, reorder or add steps. If execution invalidates a material assumption, stop, explain the failed assumption and request the smallest plan revision. A checkpoint does not itself authorize a new external operation. Do not parallelize dependent steps or introduce separate agent roles merely because multiple skills are listed.
 
 For an ordinary implementation batch, apply the mandatory simplicity review, inspect the scoped diff, and run targeted validation at the batch boundary. A completed batch can still be Partial. At explicitly requested final acceptance or delivery, and before a backend pull request, run all applicable full gates. Preserve NF canonical verifier requirements, including zero findings and suppressions, and formatting requirements for code changes. Stop when acceptance criteria are met.
 
