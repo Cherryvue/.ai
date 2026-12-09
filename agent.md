@@ -59,9 +59,9 @@ Before changing a target, confirm the plan fits current files, inspect status, p
 
 Implement the approved change without redesigning it. Format only changed code files with the existing project formatter. Review the scoped diff before escalating validation.
 
-Validate progressively: static/diff reasoning, directly affected check, module boundary, relevant integration, then the broadest final gate justified by blast radius or policy. After the first coherent code change, run the narrowest applicable lint check and fix violations before repeating the pattern elsewhere. Reuse a lint result only while its files, configuration, and relevant environment are unchanged; it does not replace a mandatory final gate. Run each required final gate under one owner and reuse its documented result while that evidence remains valid. Repeat a passing check only after a relevant change or a newly identified concern. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
+For ordinary code work, follow the global `AGENTS.md` batch boundary: complete same-kind source edits and direct consumers before targeted lint, type checks, and tests. Fix observed violations before the next batch; do not trigger broad gates because a batch ended. Full gates remain mandatory at explicitly requested final acceptance or delivery and before a backend pull request, under one owner. Reuse a lint result only while its files, configuration, and relevant environment are unchanged. Repeat a passing check only after a relevant change or a newly identified concern. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
 
-NF packages and generated consumers MUST run the canonical verifier with zero findings and zero suppressions. For an NF upgrade, run the separate MCP validation and inspect its nested report; a wrapper exit code is insufficient.
+At explicitly requested final acceptance or delivery, NF packages and generated consumers MUST pass the canonical verifier with zero findings and zero suppressions. For an NF upgrade, run separate MCP validation and inspect its nested report; a wrapper exit code is insufficient. Ordinary batches use targeted checks and remain short of final acceptance.
 
 ## Feature specifications
 
@@ -87,7 +87,7 @@ If any release-scoped owning worktree is dirty, stop and report the exact state.
 
 Planner output states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, validation, and an evidence map. It does not implement. Implementers reuse that handoff, rechecking worktree status and referenced targets only. Broad rediscovery is allowed only when the referenced evidence is missing, changed, or contradicted by live state. Implementers report changed files, behavior, checks, deviations, risks, and blockers. Keep handoffs concise; omit transcripts, large excerpts, and unchanged content.
 
-After implementing new code, run `pnpm format` in every changed package before validation and inspect the resulting diff. Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work.
+After implementing new code, format only changed code files before targeted validation and inspect the resulting diff. Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work.
 
 ### Required checkpoints
 

@@ -1,12 +1,13 @@
 ## Build-check gate
 
-- After every completed code-generation or code-editing cycle that changes files in `src/` or `test/`, run `pnpm build-check`. Do not run it when no files in `src/` or `test/` changed.
+- For an ordinary coherent code batch, run targeted lint, type checks, and tests after the source edits; do not run `pnpm build-check` merely because `src/` or `test/` changed.
 
-- Treat every reported lint, TypeScript, or build error as part of the current cycle: fix it and rerun `pnpm build-check` until it exits successfully.
+- Treat every observed lint, TypeScript, or build error as work to resolve; do not claim a green gate from a targeted check.
 
 - Do not suppress, ignore, downgrade, or defer an error merely to finish the cycle.
 
-- When files in `src/` or `test/` changed, `pnpm build-check` is mandatory in addition to the targeted tests; it does not authorize or replace a full test suite.
+- At explicitly requested final acceptance or delivery, and before a backend pull request, `pnpm build-check` is mandatory alongside the other required gates.
 
 - The plan names one owner for each final gate. Reuse a passing result only while
-  its files, configuration, and relevant environment remain unchanged.
+  its files, configuration, and relevant environment remain unchanged. Until
+  those gates run and pass, report acceptance as pending.

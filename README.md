@@ -148,7 +148,7 @@ A handoff is a concise transfer of verified decisions and evidence between stage
 
 The implementer follows [plan_execution_rules.md](plan_execution_rules.md). Do not silently skip, reorder or add steps. If execution invalidates a material assumption, stop, explain the failed assumption and request the smallest plan revision. A checkpoint does not itself authorize a new external operation. Do not parallelize dependent steps or introduce separate agent roles merely because multiple skills are listed.
 
-Before completion, apply the mandatory final simplicity review, inspect the scoped diff and run all applicable planned and policy-required validation gates. Preserve NF canonical verifier requirements, including zero findings and suppressions, and formatting requirements for code changes. Stop when acceptance criteria are met.
+For an ordinary implementation batch, apply the mandatory simplicity review, inspect the scoped diff, and run targeted validation at the batch boundary. A completed batch can still be Partial. At explicitly requested final acceptance or delivery, and before a backend pull request, run all applicable full gates. Preserve NF canonical verifier requirements, including zero findings and suppressions, and formatting requirements for code changes. Stop when acceptance criteria are met.
 
 ## Standards and context management
 
