@@ -7,6 +7,7 @@
 - Do not suppress, ignore, downgrade, or defer an error merely to finish the cycle.
 
 - At explicitly requested final acceptance or delivery, and before a backend pull request, `pnpm build-check` is mandatory alongside the other required gates.
+- `build-check` performs build, lint, formatting, and other static checks; run tests as a separate gate.
 
 - The plan names one owner for each final gate. Reuse a passing result only while
   its files, configuration, and relevant environment remain unchanged. Until

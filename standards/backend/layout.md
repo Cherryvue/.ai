@@ -1,6 +1,10 @@
 ### Source layout
 
-Prefer generating new backend modules with the `nf` CLI shipped by `@cherryvue/nf-tooling`, then edit the generated code to meet the project requirements.
+Use a verified NF generator when one is available for the requested module. Otherwise compose the module from the current public NF contracts and the owning project's patterns.
+
+Every NF module has one ownership root. Place `<module>.module.ts` at that root. Put code reused by multiple operations in `core/domain` or `core/adapter`, and operation-specific code in `<operation>/domain` or `<operation>/adapter`. Supported operation names include `create`, `retrieve`, `update`, `delete`, `persistence`, and `drizzle-repository`. Keep internal OpenAPI definitions in the existing `openapi/adapter` location. Create a directory only when it contains real code. A domain directory defines models, invariants, queries, filters, and ports; an adapter directory contains NestJS, HTTP, Drizzle, CLS, and concrete integrations. Domain code MUST NOT import adapter code or depend on those technologies.
+
+Every package `src` MUST contain `src/shared`. Cross-operation commands, events, requests, responses, and DTOs belong under `src/shared/<module>/<category>`, such as `src/shared/client/commands` or `src/shared/client/response`. Shared contracts do not acquire a redundant `core` layer. Put every named type alias and interface in its own file under the owning domain directory, or under its category in `shared`. Technology-specific NestJS and Drizzle configuration or helper types stay in `adapter` when moving them would make `domain` depend on those libraries. Keep code with runtime behavior under the adapter directory, except the module composition file at the module root. Public module entry points MUST list intended exports by name; `export * from` is forbidden.
 
 Backend changes MUST use the `nf-mcp` server shipped by `@cherryvue/nf-tooling` to discover and verify applicable `@cherryvue/nf-*` APIs before local implementation. A confirmed reusable NF gap MUST be implemented under `src/common-lib/<area>/domain` or `src/common-lib/<area>/adapter`, never copied into a feature; promote it to NF only after sufficient stable cross-feature reuse.
 
