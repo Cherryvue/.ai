@@ -2,6 +2,8 @@
 
 The approved plan is an implementation contract.
 
+For affected durable steps, recheck only planned write-stage, transaction, failure and state invariants. Reuse unchanged evidence; a material change to prepared intent, public contract or rollback behavior stops execution for the smallest plan revision.
+
 Reuse the planner's dependency identity and contract keys. Recheck only when
 the relevant version, artifact, referenced file, configuration, or direct
 contract has drifted. Do not broaden discovery after an unchanged handoff.

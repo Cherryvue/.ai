@@ -11,6 +11,7 @@
 - Failure contract: every expected 400, 404, or 409 asserts both status and complete error payload. A mutation failure also reads the repository and proves state is unchanged.
 
 - Side effects: successful mutations read through the repository and compare the complete persisted domain object. When two records exist, prove only the target changed. Every message emitted by the route must be captured through the real messaging integration and compared as a complete message according to the assertion requirements above.
+- Prepare the complete expected persisted object independently before the request. After a rejected mutation, compare every affected record with its complete original state; for multi-record operations verify both changed and unchanged records.
 
 ### Create controller
 

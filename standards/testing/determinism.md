@@ -10,4 +10,6 @@
 
 - No shared mutable state or cross-test dependencies. Every test and file passes alone and in arbitrary order.
 
+- Prepare complete structural expectations from explicit scenario data, controlled providers and pre-existing seed state before executing the SUT. Never derive expected persisted values from a returned application result, post-operation read-back, the production converter under test, or a generated ID/timestamp observed afterward. Independently prepared deterministic inputs are valid sources.
+
 - Production code exposes no test-only `reset\\\*`, `clear\\\*`, or `flush\\\*` API. Obtain fresh injectable instances instead.

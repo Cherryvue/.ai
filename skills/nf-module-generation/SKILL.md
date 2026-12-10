@@ -1,15 +1,15 @@
 ---
 name: nf-module-generation
-description: Generate an NF module from the installed framework contract.
+description: Create an NF module through a verified generator or authorized manual composition, according to installed capability.
 ---
 
 # nf-module-generation
 
 Locate the package root from this skill's directory (two levels above it, resolving symlinks). Follow `agent.md`, `project.md`, and `framework_contracts.md`.
 
-Confirm the installed NF version and generator capability before use. Preview the exact files, stop on conflicts, and never use force without authorization. Run targeted generated-code checks after the batch; reserve full project gates for explicitly requested final acceptance or delivery and backend pre-PR validation.
+Confirm the exact installed NF artifact, public contract and generator capability before use. Current consolidated NF has no generator: if implementation is authorized, compose the requested module manually; if the request specifically requires generator execution, report unsupported capability. Never emulate a dry run or recreate templates. Run targeted checks after the batch and full gates at authorized acceptance or backend pre-PR validation.
 
-1. Read the exact installed generator entry with `nf contract show` when supported. On an older version, inspect the installed `nf --help` and public generator documentation. Record the version and artifact origin.
-2. Resolve the project root and module name from the request. Run the installed generator's dry run and review every proposed file and configuration edit. Stop if a target exists or an input contract is missing; do not infer module wiring.
-3. Generate only the requested capability. Treat an operation skeleton as unconnected until the application owner implements behavior and registration.
-4. Run focused generated-code checks at the batch boundary. At explicitly requested final acceptance or delivery, and before a backend pull request, run the project's required build, tests, and canonical `nf verify` with zero findings and suppressions. Record generated files and the exact installed contract key.
+1. Resolve artifact identity, requested module, owning specification and existing application pattern through `framework_contracts.md`. Query exact `module-layout`, `builder-model` and `effect-handler` recipes, plus only applicable HTTP, authorization, repository, transaction, messaging and composition recipes.
+2. List exact authorized files and preserve application ownership of the Nest root, registration, identity, persistence, migrations, tests and deployment. Do not silently change protected state.
+3. Compose current-NF modules manually, preserving lazy Effect execution, tenant scope and existing application composition. Review write stages and transaction semantics only where changed. HTTP integration tests use real application boundaries, not an invented NF bootstrap helper.
+4. An older installed artifact may use a documented public generator only after exact capability and dry-run verification; stop on conflicts and never use force without authority. Run focused checks after the coherent batch, then required full gates at authorized acceptance or backend pre-PR validation. Report paths, keys and results.

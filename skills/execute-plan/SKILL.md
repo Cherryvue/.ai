@@ -10,3 +10,4 @@ Locate the package root from this skill's directory (two levels above it, resolv
 Read `plan_execution_rules.md`. Verify the handoff against current evidence, execute ordered steps, and stop if a material assumption fails. Apply matching standards and validation gates.
 
 Recheck contract evidence when a relevant installed version or artifact has drifted.
+For an affected durable step, recheck its prepared intent, transaction and observable-state assumptions; stop on material drift. Reuse unchanged evidence and select only applicable risk audits from `agent.md`.

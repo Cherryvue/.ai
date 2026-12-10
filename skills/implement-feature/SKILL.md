@@ -10,3 +10,4 @@ Locate the package root from this skill's directory (two levels above it, resolv
 Follow task sizing in `agent.md`. Read `ponytail.md` except for changes to this package. Select applicable technical and testing standards from their indexes. Preserve contracts, implement the smallest change, validate and apply final simplicity review.
 
 Select a framework generator only after its installed contract confirms the requested scope.
+For mutations, check actual acquisition/write stages and independent state expectations against the matching standards. Use only the applicable risk audit in `agent.md` as a self-check, without spawning another agent.

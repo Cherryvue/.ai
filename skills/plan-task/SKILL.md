@@ -10,3 +10,4 @@ Locate the package root from this skill's directory (two levels above it, resolv
 Read `plan.md` from the package root. Classify using `agent.md`, inspect only necessary evidence, and produce the prescribed plan and status marker. Do not implement.
 
 For framework work, record the installed package version and exact public-contract keys; use the contract-first procedure in `framework_contracts.md`.
+For durable writes, record real acquisition/write stages, prepared fields, first store call, transaction and failure evidence. Select only the matching risk audit from `agent.md`.
