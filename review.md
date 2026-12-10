@@ -15,6 +15,8 @@ environment remain unchanged. Review semantic, business, security, and runtime
 risk that those gates cannot prove; query only unresolved relevant public
 contracts instead of retrieving whole framework catalogs.
 
+Select the matching risk audit in `agent.md` for write determinism, durable consistency, module boundaries or specification compliance. Group related root causes, separate uncertain behavior from confirmed findings, and do not duplicate lint diagnostics.
+
 ## Finding bar
 
 Each finding states:

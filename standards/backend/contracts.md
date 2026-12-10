@@ -12,6 +12,8 @@ only specialized exceptions.
 Model-to-persistence-entity converters MUST construct their target with
 `TargetEntity.builder()...build()`; `Builder(TargetEntity)` is forbidden.
 
+An existing model or command may express complete prepared write intent; do not add a carrier only to restate it. Use a dedicated converter where the NF contract requires one. Converters choose application-owned values and map fields deliberately; persistence adapters only translate supplied state and storage outcomes. Preserve the existing `BuilderModel` and Effect/Option contracts.
+
 Operation `*Parameters` and composite `*ResponseData` contracts MUST be
 `BuilderModel` classes and callers MUST construct them with
 `Contract.builder()...build()`, never object literals. A controller MUST pass
@@ -22,7 +24,7 @@ Keep request, command/query, domain, persistence, event, and response models dis
 
 Expected failures have stable, safe error codes and mappings. Never turn validation, authorization, or technical failure into a success default or swallow causal evidence. Public diagnostics exclude credentials, tokens, raw sensitive content, internal stacks, and data outside the caller's scope. Authorize existence-sensitive queries before disclosure; verify ownership, state, and expected version before mutation.
 
-Every expected exception retains its cause. Direct exceptions MUST be constructed and thrown at the decision site; named functions whose only effect is throwing an exception are forbidden. A scoped existence pre-check SHOULD make an expected unique conflict explicit before the write, but the database constraint and its stable `UniqueConstraintViolationError` mapping MUST remain authoritative for concurrent writes. Models in handlers and repository services are created by dedicated converters, and a nested transformation passed to a builder is first assigned to a named intermediate value.
+Every expected exception retains its cause. Direct exceptions MUST be constructed and thrown at the decision site; named functions whose only effect is throwing an exception are forbidden. A scoped existence pre-check MUST make an expected unique conflict explicit before the write; the database constraint and its stable `UniqueConstraintViolationError` mapping MUST remain authoritative for concurrent writes. This does not authorize an existence preflight for deletion, which uses one atomic `deleteById`. Models in handlers and repository services are created by dedicated converters, and a nested transformation passed to a builder is first assigned to a named intermediate value.
 
 Repository query models MUST be classes extending `BuilderModel` in `core/domain/<module>.query.ts`. Repository interfaces MUST live in `core/domain/<module>.repository.ts`, explicitly declare every available method, and never extend a base repository interface. Repository services MUST be imported directly from `<module>-repository.service.ts`; adapter `<module>.repository.ts` files that only re-export a repository service are forbidden. The service implements the domain repository interface. Tables use plural physical names. Inject repository dependencies by their SCREAMING_SNAKE_CASE Symbol token and concrete dependencies by their class token.
 

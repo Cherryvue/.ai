@@ -23,10 +23,15 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Backend / frontend | `backend_arch.md` / `frontend_arch.md` |
 | Tests or validation | `testing.md` |
 | Using, extending, reviewing, or upgrading a framework dependency | `framework_contracts.md` |
-| Generating an NF module or operation | `skills/nf-module-generation/SKILL.md` |
+| Creating an NF module through installed capability or authorized manual composition | `skills/nf-module-generation/SKILL.md` |
 | Generating a Design System module | `skills/design-system-module-generation/SKILL.md` |
 | Upgrading NF or the Design System | `skills/framework-upgrade/SKILL.md` |
 | Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
+| Audit prepared write intent and independent state expectations | `skills/validate-deterministic-persistence/SKILL.md` |
+| Audit durable transitions, transactions, retries or delivery | `skills/validate-transactional-consistency/SKILL.md` |
+| Audit changed module ownership or dependency boundaries | `skills/validate-module-boundaries/SKILL.md` |
+| Audit changed behavior against its owning specification | `skills/validate-specification-compliance/SKILL.md` |
+| Implement or extend an NF architecture or ESLint rule | `skills/implement-architecture-rule/SKILL.md` |
 | Completing any repository change | `final_simplicity_review.md` |
 
 For testing, always read layout, body, fixtures, assertions, determinism, coverage and execution sections when writing or reviewing tests; read build and NF gates whenever applicable. For backend, read naming, layout and boundaries when implementing backend code, and every section governing affected contracts, storage, integrations or boundaries. Load both technical scopes only for genuine cross-cutting work. Never apply `ponytail.md` to changes to this package. Planning is read-only; by default the same agent implements the resulting plan.

@@ -9,6 +9,9 @@ SKILLS = frozenset({
     "fix-defect", "code-review", "simplicity-review", "write-unit-tests",
     "write-integration-tests", "review-tests", "nf-module-generation",
     "design-system-module-generation", "framework-upgrade",
+    "validate-deterministic-persistence", "validate-transactional-consistency",
+    "validate-module-boundaries", "validate-specification-compliance",
+    "implement-architecture-rule",
 })
 COMMON = ("agent.md", "project.md", "framework_contracts.md", "final_simplicity_review.md")
 MAX_LINES = 230
@@ -24,8 +27,11 @@ def inside(path: Path, root: Path) -> bool:
 def profile_paths(root: Path, skill: str) -> tuple[Path, ...]:
     """Return only files selected by one task profile."""
     scope = list(COMMON)
-    if skill in {"write-unit-tests", "write-integration-tests", "review-tests"}:
+    if skill in {"write-unit-tests", "write-integration-tests", "review-tests", "validate-deterministic-persistence", "validate-transactional-consistency", "validate-specification-compliance", "implement-architecture-rule"}:
         scope.append("testing.md")
+    if skill in {"validate-deterministic-persistence", "validate-transactional-consistency", "validate-module-boundaries", "validate-specification-compliance", "implement-architecture-rule"}:
+        scope.append("backend_arch.md")
+        scope.append("review.md")
     return tuple(root / name for name in scope) + (root / "skills" / skill / "SKILL.md",)
 
 

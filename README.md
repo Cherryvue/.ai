@@ -63,9 +63,14 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | [write-unit-tests](skills/write-unit-tests/SKILL.md) | Isolated public behavior, converters, complex pure logic | Deterministic unit tests and focused validation |
 | [write-integration-tests](skills/write-integration-tests/SKILL.md) | HTTP, persistence, messaging or real application boundaries | Production-composed integration tests, isolated state and contract coverage |
 | [review-tests](skills/review-tests/SKILL.md) | Audit existing or newly added tests | Evidence-backed coverage, assertion, fixture and composition findings |
-| [nf-module-generation](skills/nf-module-generation/SKILL.md) | Generate an NF module or targeted scaffold | Contract-checked preview, conflict safety and generated gates |
+| [nf-module-generation](skills/nf-module-generation/SKILL.md) | Create an NF module according to installed capability | Current NF manual composition or verified legacy generator; contract-checked gates |
 | [design-system-module-generation](skills/design-system-module-generation/SKILL.md) | Generate a Design System marker or entity | Previewed artifact with public component contracts |
 | [framework-upgrade](skills/framework-upgrade/SKILL.md) | Upgrade NF or Design System dependencies | Exact-version comparison, compatibility checks and required gates |
+| [validate-deterministic-persistence](skills/validate-deterministic-persistence/SKILL.md) | Changed write intent or persisted-state assertions | Read-only stage and value-provenance audit |
+| [validate-transactional-consistency](skills/validate-transactional-consistency/SKILL.md) | Transaction, retry, concurrency or delivery risk | Read-only durable invariant audit |
+| [validate-module-boundaries](skills/validate-module-boundaries/SKILL.md) | Changed ownership or dependency boundary | Read-only boundary audit |
+| [validate-specification-compliance](skills/validate-specification-compliance/SKILL.md) | Changed public behavior or durable contract | Read-only specification evidence matrix |
+| [implement-architecture-rule](skills/implement-architecture-rule/SKILL.md) | NF lint or architecture rule implementation | Single-owner rule, fixtures and public metadata |
 
 ### Choosing overlapping skills
 
@@ -73,6 +78,7 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 - **Diagnosis vs. repair:** use diagnose-defect when the cause is unknown. Use fix-defect when confirmed, or let it apply the diagnostic procedure first.
 - **Unit vs. integration:** choose the public boundary that proves the behavior. Unit tests cover isolated logic; integration tests cover real collaboration, security, persistence or transport. Avoid duplicating coverage.
 - **Review:** code-review detects evidenced defects; review-tests evaluates test contracts and coverage; simplicity-review checks unnecessary complexity. The final simplicity check remains mandatory for repository changes even if the native skill is not invoked.
+- **Risk audits:** select only the audit matching the changed boundary. These semantic procedures complement automatic rules; they do not assert correctness from silence or start another agent.
 
 ## Task sizing and workflows
 
@@ -175,7 +181,7 @@ python3 scripts/validate.py
 python3 -m unittest scripts/test_validate.py
 ```
 
-Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the thirteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
+Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the eighteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
 
 Benchmark equivalent tasks with the same model, reasoning level and cache conditions before claiming token savings. Compare input, cached and output tokens, tool calls, task correctness and validation outcomes. See the [Codex skills documentation](https://developers.openai.com/codex/skills) for host-specific discovery and invocation details.
 

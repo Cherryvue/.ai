@@ -25,6 +25,8 @@ older package has no contract command, read the exact installed public
 declarations, export map, and owning public documentation. Never use internal
 source paths or compiled bundles as consumer imports.
 
+For current consolidated NF, resolve all three installed package targets and their digests before lookup. Query exact symbol, rule and recipe keys; check capability availability and required peers. Use `nf inspect` and `nf check` only as bounded advisory evidence, never as the canonical verifier. Do not infer a generator from the package name or historical version: current NF module development uses authorized manual composition. Use declaration fallback only when the installed artifact truly lacks `nf contract`; an explicit contract failure never triggers fallback to another version.
+
 ## Authority and fallback
 
 Public declarations and executable rules are authoritative for API and

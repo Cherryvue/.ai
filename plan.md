@@ -10,6 +10,8 @@ Stay read-only. Ground the plan in current repository evidence, resolve implemen
 
 Use the task class in `agent.md`. Small/local work normally has no plan unless Plan Mode or plan-only was explicitly requested. Medium work uses the compact format. Large/risky work uses the full format. Include every applicable `.codex/two-stage.toml` validation command verbatim.
 
+For affected mutations, identify known inputs, genuine acquisition and write stages, first store call, prepared fields, validation-only reads, atomic conditions, transaction participation, failure/rollback and observable state. For changed public behavior, identify the exact owning specification, contract and tests. Include only relevant risk evidence, not a universal checklist.
+
 ## Compact format
 
 Use these sections, in order, for medium work and requested small/local plans:
