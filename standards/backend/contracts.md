@@ -10,7 +10,10 @@ extend `BuilderModel`, expose builders, or be represented as
 only specialized exceptions.
 
 Model-to-persistence-entity converters MUST construct their target with
-`TargetEntity.builder()...build()`; `Builder(TargetEntity)` is forbidden.
+`TargetEntity.builder()...build()`, directly or through a mapper strategy.
+For matching data fields, `@MapTo(TargetEntity)` with `DefaultConverter` and
+the plain strategy satisfies this requirement. Keep the repository role
+decorator where required. `Builder(TargetEntity)` is forbidden.
 
 An existing model or command may express complete prepared write intent; do not add a carrier only to restate it. Use a dedicated converter where the NF contract requires one. Converters choose application-owned values and map fields deliberately; persistence adapters only translate supplied state and storage outcomes. Preserve the existing `BuilderModel` and Effect/Option contracts.
 
