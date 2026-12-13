@@ -11,3 +11,8 @@ Read `plan.md` from the package root. Classify using `agent.md`, inspect only ne
 
 For framework work, record the installed package version and exact public-contract keys; use the contract-first procedure in `framework_contracts.md`.
 For durable writes, record real acquisition/write stages, prepared fields, first store call, transaction and failure evidence. Select only the matching risk audit from `agent.md`.
+
+Where the governing workflow requires a separate planning role, return exact
+evidence references and separately owned focused and final checks in the
+handoff. In direct execution, reuse the same plan after the read-only planning
+step. The skill itself never starts another role.

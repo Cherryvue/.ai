@@ -17,3 +17,10 @@ Read only applicable sections in full. Common rules and relevant validation gate
 - Test execution scope: `standards/testing/execution.md`
 - Build-check gate: `standards/testing/build-gate.md`
 - NF architecture, lint, and quality gate: `standards/testing/nf-gate.md`
+
+The plan names separate owners for focused checks and final gates. Under the
+strict wrapper, the implementer runs focused checks and the declared final-gate owner
+runs exact contract commands from the final list. Run mandatory broader checks
+within their authorized scope and do not request repeat approval for those
+gates. See `standards/testing/execution.md` for how to reuse check results and
+handle failures.

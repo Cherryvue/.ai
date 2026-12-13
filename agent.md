@@ -16,6 +16,8 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | --- | --- |
 | Planning | `skills/plan-task/SKILL.md` |
 | Approved plan | `skills/execute-plan/SKILL.md` |
+| Figma design, library, reconciliation, or prototype work | `figma_workflow.md` |
+| Design System or `wms-ui` work and their consumers | `design_system_wms_workflow.md` |
 | Code implementation | `skills/implement-feature/SKILL.md` |
 | Diagnosis | `skills/diagnose-defect/SKILL.md` |
 | Review | `skills/code-review/SKILL.md` |
@@ -34,21 +36,36 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Implement or extend an NF architecture or ESLint rule | `skills/implement-architecture-rule/SKILL.md` |
 | Completing any repository change | `final_simplicity_review.md` |
 
-For testing, always read layout, body, fixtures, assertions, determinism, coverage and execution sections when writing or reviewing tests; read build and NF gates whenever applicable. For backend, read naming, layout and boundaries when implementing backend code, and every section governing affected contracts, storage, integrations or boundaries. Load both technical scopes only for genuine cross-cutting work. Never apply `ponytail.md` to changes to this package. Planning is read-only; by default the same agent implements the resulting plan.
+For testing, always read layout, body, fixtures, assertions, determinism, coverage and execution sections when writing or reviewing tests; read build and NF gates whenever applicable. For backend, read naming, layout and boundaries when implementing backend code, and every section governing affected contracts, storage, integrations or boundaries. Load both technical scopes only for genuine cross-cutting work. Never apply `ponytail.md` to changes to this package. Planning is read-only. Read `plan.md` for the plan format. For mixed Figma
+and code work, load the matching technical scope for the code portion. For
+Design System or `wms-ui` code, load the matching technical and testing scopes.
+If the task also changes Figma, load both design workflows.
 
 ## Task sizing and orchestration
 
 Classify a repository change before work. Explicit Plan Mode or a plan-only request stays read-only and uses the compact or full format below.
 
 - **Small/local:** implement directly when one user-indicated package has known ownership and an existing pattern, the files and focused validation are narrowly bounded, and no risk flag applies.
-- **Medium:** everything not small/local or large/risky. Make a compact plan, then implement it yourself.
-- **Large/risky:** for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture, make a full plan, then implement it yourself in ordered steps.
+- **Medium:** everything not small/local or large/risky. Use a compact plan.
+- **Large/risky:** for cross-package public contracts, migrations or durable data, authorization or security, concurrency or asynchronous delivery, infrastructure or external state, destructive work, release work, or unresolved architecture, use a full plan and ordered implementation.
 
 Risk flags override apparent simplicity. Ambiguous classification defaults to large/risky. Planning starts in the user-indicated package and inspects outside it only for a directly required instruction, contract, producer, or consumer; record each exception in the plan.
 
-A skill is a procedure, not an agent. Do not spawn subagents by default, including planner, implementer, reviewer, or worker roles. Task size or risk alone never authorizes delegation. Only when a task is exceptionally large and distinct workstreams would materially benefit from parallel agents, ask the user before spawning any: name the exact number of agents, their roles, responsibilities, and why each is needed. Wait for explicit approval of that proposal. If approval is absent or declined, continue directly without subagents. Never assign an agent per skill, file, layer, test, or final simplicity review. An explicit user request to use agents supplies authorization only for the roles and count it specifies.
+The global workflow owns stage selection when applicable. When it requires
+stages, use the configured planner and implementer sequentially. The
+coordinator owns scope, risk and final review. The planner owns technical
+discovery. The implementer verifies the referenced evidence, makes the change,
+and runs focused checks. The strict wrapper owns final validation. It uses
+its instruction inventory for integrity and follows this router for task reads.
 
-Diagnose a failure before retrying. Make at most two corrective retries for the same command/step, root cause or diagnostic identifier, and affected location. Resolve in-scope failures directly; if delegation was approved, reuse the responsible agent. A material evidence change stops execution for the smallest plan revision; a retry limit never waives a quality gate.
+When the governing instructions allow direct execution, one agent plans,
+implements and validates by default. Skills are procedures executed within
+the assigned role. Delegate only when applicable instructions require it or
+the user explicitly authorizes the roles and count. For optional parallel
+work on exceptionally large tasks, request that authorization before
+launching agents and state the benefit and responsibilities.
+
+Diagnose a failure before retrying. Make at most two corrective retries for the same command/step, root cause or diagnostic identifier, and affected location. Resolve in-scope failures directly; reuse the implementer when a separate stage applies. A material evidence change stops execution for the smallest plan revision; a retry limit never waives a quality gate.
 
 ## Context and tools
 
@@ -65,6 +82,12 @@ Before changing a target, confirm the plan fits current files, inspect status, p
 Implement the approved change without redesigning it. Format only changed code files with the existing project formatter. Review the scoped diff before escalating validation.
 
 For ordinary code work, follow the global `AGENTS.md` batch boundary: complete same-kind source edits and direct consumers before targeted lint, type checks, and tests. Fix observed violations before the next batch; do not trigger broad gates because a batch ended. Full gates remain mandatory at explicitly requested final acceptance or delivery and before a backend pull request, under one owner. Reuse a lint result only while its files, configuration, and relevant environment are unchanged. Repeat a passing check only after a relevant change or a newly identified concern. Instruction-only changes use structural documentation checks unless the repository explicitly requires more.
+
+Keep one end-to-end outcome in view and confirm the runtime and acceptance
+path before dependent work. Batch work that shares a cause and proof. For
+time-bounded work reserve the final 20 percent for validation and handoff.
+Review repeated discovery, duplicate gates, late findings and unfinished
+acceptance manually after the first ten completed tasks under the policy.
 
 At explicitly requested final acceptance or delivery, NF packages and generated consumers MUST pass the canonical verifier with zero findings and zero suppressions. For an NF upgrade, run separate MCP validation and inspect its nested report; a wrapper exit code is insufficient. Ordinary batches use targeted checks and remain short of final acceptance.
 
@@ -90,9 +113,9 @@ If any release-scoped owning worktree is dirty, stop and report the exact state.
 
 ## Handoffs, reporting, and completion
 
-A plan states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, validation, and an evidence map. Planning remains read-only. The same agent normally reuses that plan for implementation, rechecking worktree status and referenced targets only. If the user approved delegation, each assigned agent stays within its stated role and responsibility. Broad rediscovery is allowed only when the referenced evidence is missing, changed, or contradicted by live state. Report changed files, behavior, checks, deviations, risks, and blockers; keep handoffs concise when they are needed.
+A plan states goal, scope, decisions, constraints, affected files, acceptance criteria, risks, validation, and an evidence map. Planning remains read-only. The implementing agent reuses the plan and rechecks worktree status and referenced targets only. For staged work, pass the complete request, later constraints, compact preflight and verbatim approved plan. Each assigned agent stays within its role. Broad rediscovery is allowed only when the referenced evidence is missing, changed, or contradicted by live state. Report changed files, behavior, checks, deviations, risks, and blockers; keep handoffs concise when they are needed.
 
-After implementing new code, format only changed code files before targeted validation and inspect the resulting diff. Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work.
+After implementing new code, apply the owning formatter before targeted validation and inspect the resulting diff. Before completion, verify authority, scoped targets, contracts, error/security/accessibility impact, formatting, validation, and diff. Stop gathering context once location, behavior, constraints, affected interfaces, and validation are known. Report decisions, blockers, deviations, validation, and residual risk without narrating routine work. Report feature state as code, gates, running, and accepted.
 
 ### Required checkpoints
 

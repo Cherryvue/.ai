@@ -14,6 +14,7 @@ Reuse components and tokens before creating equivalents. Do not extract JSX mere
 
 ## Layout and accessibility
 
+- Every user-visible application view MUST render an appropriate TopBar. Dashboard views use the full shell TopBar; onboarding, waiting, loading, error, forbidden, not-found, authentication, and other shell-less states use an established minimal TopBar. Removing all top chrome requires an explicit user-approved exception.
 - Build responsive layouts from small to large viewports. Avoid accidental horizontal scrolling and competing nested scroll owners; reserve absolute positioning for real overlays/anchors.
 - Preserve required actions/data and relationships at every breakpoint. Use semantic HTML and tables for tabular data; do not replace them with inaccessible grids merely for responsiveness.
 - Every interactive control has an accessible name, visible focus, keyboard access and meaningful disabled/loading/error state. Icons supplement, never replace, essential meaning. Do not replace native semantics with custom keyboard handling.

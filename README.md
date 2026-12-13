@@ -35,11 +35,11 @@ recorded contract gap.
 
 Codex can select skills implicitly from their descriptions or explicitly through a skill mention such as `$plan-task`. Explicit selection is useful when requesting a particular deliverable, restricting an agent to a role, or executing an approved plan. A mention selects a procedure; it does not grant authority, bypass task sizing or guarantee a separate agent is launched.
 
-A skill is a reusable procedure. An agent is a separately assigned role. By
-default one agent plans, implements, and validates the task without subagents,
-regardless of task class. For an exceptionally large task, the agent may ask
-permission to delegate only after proposing the exact number, roles, and
-responsibilities of the additional agents. No subagent starts before approval.
+A skill is a reusable procedure. Applicable policy determines whether one
+agent handles the task or a planner and implementer run sequentially. Direct
+execution is the default when the governing instructions allow it. Optional
+parallel work requires explicit authorization that covers the proposed roles
+and responsibilities.
 
 ```text
 $write-unit-tests Add coverage for the existing OrderConverter.
@@ -86,12 +86,12 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | --- | --- |
 | Small/local | Direct implementation (or fix/test skill), focused validation, final simplicity check |
 | Medium | Compact plan, ordered implementation, relevant tests and final checks |
-| Large/risky | Full plan, direct implementation in dependency order, risk-specific validation and final checks |
+| Large/risky | Full plan, implementation in dependency order, risk-specific validation and final checks |
 | Plan only | Read-only planning; stop after the prescribed status marker |
 | Diagnosis only | Read-only diagnosis; stop after reporting evidence and fix boundary |
 | Review only | Findings and residual risks; no edits unless requested |
 
-The classification rules in agent.md are authoritative. Cross-package public contracts, migrations, durable data, authorization, concurrency, asynchronous delivery, infrastructure, releases and unresolved architecture require the large/risky plan regardless of apparent code size. Explicit Plan Mode remains read-only. The same agent normally executes the plan; separate roles require the user's explicit approval under the exceptionally-large-task rule. A skill is not a subagent or orchestration engine.
+The classification rules in agent.md are authoritative. Cross-package public contracts, migrations, durable data, authorization, concurrency, asynchronous delivery, infrastructure, releases and unresolved architecture require the large/risky plan regardless of apparent code size. Explicit Plan Mode remains read-only. Follow the governing stage-selection rules before deciding who executes a plan. Skills run within the assigned role.
 
 ## Planning large, multi-stage implementations
 
@@ -173,6 +173,12 @@ Policies define constraints; skills define procedures; standards define technica
 For a converter unit test, load the common testing sections required by the router, the unit/converter section, relevant backend standards and applicable validation gates. Do not load HTTP or integration-specific instructions unless the task also affects those boundaries. For a controller integration test, load both HTTP sections as well as integration and common rules.
 
 Keep skill descriptions concise and distinct. Prefer references to the authoritative standard over duplicating rules in skill bodies. Do not reread unchanged material unnecessarily, but never omit a mandatory scope to save tokens. Once a document enters a session's context, moving to another stage does not guarantee its removal. Native discovery, selective loading and concise handoffs can reduce input context; total savings depend on task, cache, model and reasoning behavior.
+
+## Codex v13 backup
+
+The [portable Codex v13 snapshot](policy-v13/README.md) includes the global
+workflow, configured roles, and the two-stage runner. It is an opt-in backup.
+The active instruction router does not load it during a task.
 
 ## Validation and maintenance
 

@@ -17,7 +17,7 @@ The agent MUST:
 5. not expand task scope;
 6. not perform unrelated cleanup.
 
-If implementation reveals that the plan is incorrect:
+If implementation reveals a material plan error:
 
 STOP.
 
@@ -32,3 +32,13 @@ Instead describe:
 A missing, mismatched, or materially incomplete public contract is a blocker
 or a documented narrow framework-owner exception; it never authorizes a guess
 or an unrecorded new implementation step.
+
+For an in-scope check failure, pass the failed command and relevant evidence
+to the implementer. Reuse the approved plan, make the smallest correction
+and rerun affected focused checks. A change to scope, public contract,
+architecture, a security or data invariant, risk class, or acceptance
+criteria requires the smallest plan revision before further implementation.
+
+Complete a coherent source batch before its targeted checks. Keep final gate
+execution with its assigned owner and leave acceptance pending until required
+gates pass.
