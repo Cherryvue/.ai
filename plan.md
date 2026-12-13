@@ -6,9 +6,9 @@ Planning or plan-revision work.
 
 ## rules
 
-Stay read-only. Ground the plan in current repository evidence, resolve implementation choices before handoff, and do not write production code or delegate design judgment. Compact plans target 250--500 words; full plans target about 800 words, with no padding and never more than 1,500 words. The final content is `PLAN_STATUS: READY` or `PLAN_STATUS: BLOCKED`.
+Stay read-only. Ground the plan in current repository evidence, resolve implementation choices before handoff, and do not write production code or delegate design judgment. Aim for 200–400 words on medium work, 400–800 on large work and 800–1,500 when risk warrants it. Include the evidence and decisions the implementer needs to act. The final content is `PLAN_STATUS: READY` or `PLAN_STATUS: BLOCKED`.
 
-Use the task class in `agent.md`. Small/local work normally has no plan unless Plan Mode or plan-only was explicitly requested. Medium work uses the compact format. Large/risky work uses the full format. Include every applicable `.codex/two-stage.toml` validation command verbatim.
+Use the task class in `agent.md`. Small/local work normally has no plan unless Plan Mode or plan-only was explicitly requested. Medium work uses the compact format. Large/risky work uses the full format. Include every applicable `.codex/two-stage.toml` validation command verbatim in the final list. List implementer-owned focused checks separately and give each command one owner. A staged handoff names the current files, existing pattern, direct consumers, focused checks, final-gate owner, and feature state required for acceptance; the implementer rechecks these references rather than rediscovering broadly.
 
 ## Compact format
 

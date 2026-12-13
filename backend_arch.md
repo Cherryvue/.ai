@@ -45,6 +45,12 @@ transport exception: they are ordinary validated classes and MUST NOT extend
 `Omit<Request, 'toBuilder'>`. `FilterableFields` and `SortableFields` remain the
 specialized filter and sort bases.
 
+Operation `*Parameters` and composite `*ResponseData` contracts MUST be
+`BuilderModel` classes and callers MUST construct them with
+`Contract.builder()...build()`, never object literals. A controller MUST pass
+the complete transport and identity context to its converter and MUST NOT patch
+the converted result with `toBuilder()`.
+
 Model-to-persistence-entity converters MUST construct their target with
 `TargetEntity.builder()...build()`; `Builder(TargetEntity)` is forbidden.
 
@@ -59,6 +65,9 @@ The repository query is the only list query. A
 that query, and `<Module>QueryHandler.handle(<Module>Query)` passes it to the
 repository. Redundant `List*Query` wrappers and repository `findAllByQuery`
 overrides that only delegate to the base implementation are forbidden.
+`QueryRequest.pagination` is the normalized cursor/page union from
+`@cherryvue/nf-contracts` and converters pass it through directly; they do not
+reconstruct either variant.
 
 Every response DTO extends `BuilderModel`. Every command handler emits one matching past-tense action event after successful persistence, and a variable holding a built `*Event` ends in `Event`. Every POST that creates a resource uses `@SetLocation('/resources/:id')`. Public routes use `@AllowPublicAccess()`. `@UseOutbox()` establishes the transactional outbox boundary in which `@OutboxPublisher()` persists messages. Behavior decorators use imperative names; `@WithPermission()`, `@OnMessage()`, and `@OnMessageInbox()` are the explicit established exceptions. Every exception supplies a descriptive SCREAMING_SNAKE_CASE `code`.
 
@@ -122,9 +131,33 @@ interruption.
 
 Repository methods that return one record which may be absent MUST return `Promise<Option<T>>` from `fp-ts/Option`; adapters return `O.some` or `O.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
 
-Repository `update` returns `Promise<Option<Model>>`; `deleteById` returns
-`Promise<Option<string>>`; and `exists` remains `Promise<boolean>` for genuine
-existence questions other than deletion.
+Repository `update` returns `Promise<Option<Model>>`; `deleteById` and
+`exists` return `Promise<Option<string>>`. `exists` selects the persisted ID;
+callers consume it with `pipe` and `throwIfNone`/`fold`, never boolean coercion,
+or direct `.value` access. When absence is an error, callers MUST map it inside
+`pipe`; when the target contract is genuinely optional or nullable, callers
+MUST use `O.toUndefined` or `O.toNullable` rather than inspect the `Option`.
+
+Every enum belongs in a file containing only that enum and imports. Exported
+decorator factories and authorization manifests have JSDoc explaining purpose
+and behavior. Permission codes are exported `PERMISSION_*` constants and every
+`WithPermission` uses a constant, not a literal. Do not create pass-through
+wrappers around imported functions or decorators.
+
+Every expected exception has an explicit SCREAMING_SNAKE_CASE code and retains
+its cause. Persistence adapters translate driver failures, including PostgreSQL
+unique violations, into public persistence errors; handlers map those errors to
+the stable domain-facing code when required. Direct exceptions MUST be
+constructed and thrown at the decision site; named functions whose only effect
+is throwing an exception are forbidden. A scoped existence pre-check SHOULD
+make an expected unique conflict explicit before the write, but the database
+constraint and its stable `UniqueConstraintViolationError` mapping MUST remain
+authoritative for concurrent writes. Models in handlers and repository services
+are created by dedicated converters, and nested transformations passed to
+builders are first assigned to a named intermediate value.
+
+Every `if`, `else`, loop, and other control-flow body MUST use braces, including
+single-statement bodies.
 
 An optional single repository record is Promise<Option<T>>; collections and nullable fields remain their native collection/null contracts. pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. In Drizzle converters, `typeof TABLE.$inferSelect` is the concise row alias and `InferSelectModel<typeof TABLE>` is the equivalent form used by an `implements` clause; choose the form required by the TypeScript position without introducing a second contract. Repositories only query and map storage records; handlers own absence mapping, defaults, lifecycle, and access policy.
 

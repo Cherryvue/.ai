@@ -295,23 +295,44 @@ Omit the 409 case only when the domain defines no removal guard.
 
 - Use a module-scoped path or pattern only when the change spans multiple test files in that module.
 
-- Never run repository-wide tests, a full unit or integration suite, coverage, bare `jest`, `npm test`, `pnpm test`, or another broad test command unless its exact scope has first been clearly communicated and the user explicitly requests or approves it.
+- Never run repository-wide tests, a full unit or integration suite, coverage, bare `jest`, `npm test`, `pnpm test`, or another broad test command unless it is required by the task, repository instructions, or the approved validation plan. Communicate its exact scope before running it.
 
-- A successful narrow test does not authorize expanding the test scope. Communicate and obtain explicit approval before running a full suite.
+- A successful narrow test does not authorize expanding the test scope. Run a broader suite only when required by the task, repository instructions, or the approved validation plan; do not request repeat approval for that already-authorized gate.
 
 ## Build-check gate
 
-- After every completed code-generation or code-editing cycle that changes files in `src/` or `test/`, run `pnpm build-check`. Do not run it when no files in `src/` or `test/` changed.
+- For ordinary code batches, complete the coherent source edits first, then run targeted lint, type checks, and tests at the batch boundary. Do not run `pnpm build-check` merely because `src/` or `test/` changed.
 
-- Treat every reported lint, TypeScript, or build error as part of the current cycle: fix it and rerun `pnpm build-check` until it exits successfully.
+- At explicitly requested final acceptance or delivery, and before a backend pull request, the declared final-gate owner runs the repository's full `pnpm build-check` and other required gates. A strict two-stage wrapper runs its configured `required_commands` when explicitly invoked; its implementer does not duplicate them.
 
-- Do not suppress, ignore, downgrade, or defer an error merely to finish the cycle.
-
-- When files in `src/` or `test/` changed, `pnpm build-check` is mandatory in addition to the targeted tests; it does not authorize or replace a full test suite.
+- Fix observed errors without suppressing, ignoring, downgrading, or weakening rules or assertions. If a final gate has not run or fails, record the exact state and leave acceptance pending.
 
 ## NF architecture, lint, and quality gate
 
 - All source and test files MUST comply with the repository's canonical NF architecture rules, ESLint configuration, formatting, and TypeScript checks. Test presets may exempt `typed-identifier-name` where the canonical NF configuration expressly permits it; do not add ad-hoc suppressions in test files.
 - NF verification is complete only with **zero findings and zero suppressions**. Do not add `eslint-disable`, TypeScript error suppressions, NF suppressions, exclusions, weakened lint rules, or skipped checks to obtain a green result. Fix the underlying source or test violation instead.
-- Run the repository's mandatory NF and build gates verbatim for the changed scope. In particular, when `src/` or `test/` changes, `pnpm build-check` remains mandatory after the edit cycle, alongside focused relevant tests. A green targeted test is not a substitute for passing the NF gates.
-- Report the exact commands actually executed, whether each gate passed, and any environment-dependent gate not executed. Never claim compliance based solely on an unexecuted checklist.
+- Ordinary batches use targeted checks. At explicitly requested final acceptance or delivery, and before a backend pull request, run canonical `nf verify` and the required build and test gates. A green targeted test is evidence for its scope, not final acceptance.
+- Report the exact commands actually executed, whether each gate passed, and any gate not executed. Never claim compliance based solely on an unexecuted checklist.
+
+## Validation ownership
+
+- Assign focused checks and final gates separately. When the strict wrapper
+  owns final validation, keep the exact contract commands in its final list.
+- Avoid equivalent checks across owners. Reuse a result while its files,
+  configuration, and relevant environment stay unchanged. After a correction,
+  follow the owning gate's validation requirements.
+- Keep full validation logs locally and pass the failed command and relevant
+  output to the implementer for an in-scope correction.
+
+## Delivery state and session limits
+
+- Report a feature as `code`, `gates`, `running`, and `accepted`; a percentage
+  does not substitute for an unfinished activation or acceptance check.
+- Before dependent work, confirm the required package/runtime and acceptance
+  path are available. Finish one result before starting an unrelated one unless
+  the work shares a root cause and validation.
+- A time-bounded session reserves its final 20 percent for validation and
+  handoff. A required gate left unfinished makes the stage partial.
+- After ten completed tasks, review available reports for repeated discovery,
+  duplicate gates, late quality findings, and unaccepted features before
+  changing this policy again. This is a manual review, not a scheduled job.
