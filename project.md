@@ -8,6 +8,8 @@ First locate the workspace root, applicable instruction chain, working directory
 
 Build a targeted evidence map from, in order: explicit task requirements; current contracts and live code; manifests and configuration; generated-file ownership metadata; authoritative architecture, runbook, and operational documentation; then supporting readmes. When sources conflict, prefer the higher authority, record the conflict in the plan or diagnosis, and do not blend incompatible rules. Current scripts and proved runtime behavior outrank stale prose.
 
+For a dependency, identify the resolved installed package, exact version, public export, and artifact origin before relying on its behavior. A manifest range, branch head, remembered example, or package name alone is not installed-behavior evidence. Use the dependency's public contract and declarations before source; source is owner evidence only when the task owns the framework or the public contract records a gap.
+
 Search headings, symbols, filenames, imports, references, and manifests before reading long documents. Use maps and indexes as navigation aids, not as proof that code still matches them. Inspect neighboring consumers, producers, schemas, and public contracts only when the proposed change depends on them. Broad exploration is justified only when ownership cannot be established or the task is demonstrably repository-wide.
 
 ## Authority and boundaries

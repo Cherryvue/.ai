@@ -2,6 +2,12 @@
 
 The approved plan is an implementation contract.
 
+For affected durable steps, recheck only planned write-stage, transaction, failure and state invariants. Reuse unchanged evidence; a material change to prepared intent, public contract or rollback behavior stops execution for the smallest plan revision.
+
+Reuse the planner's dependency identity and contract keys. Recheck only when
+the relevant version, artifact, referenced file, configuration, or direct
+contract has drifted. Do not broaden discovery after an unchanged handoff.
+
 The agent MUST:
 
 1. execute steps in the specified order;
@@ -23,16 +29,16 @@ Instead describe:
 - why the current step cannot be completed;
 - the smallest required plan modification.
 
-A local correction is allowed when it preserves the approved scope, public
-contract, risk class, and acceptance criteria; report it with the result. A
-changed scope, public contract, security/data invariant, or risk class returns
-to the planner before further implementation. For an in-scope check failure,
-return the failed command and relevant evidence to the implementer. Reuse
-the approved plan and rerun affected focused checks after the correction.
+A missing, mismatched, or materially incomplete public contract is a blocker
+or a documented narrow framework-owner exception; it never authorizes a guess
+or an unrecorded new implementation step.
 
-For ordinary same-kind cross-module changes, follow the global `AGENTS.md`
-batch boundary: complete the approved coherent source batch before targeted
-type, lint, or architecture checks. Do not insert per-module or automatic
-full gates. Required full validation remains mandatory at explicitly
-requested final acceptance or delivery and before a backend pull request;
-until then, report targeted evidence and leave acceptance pending.
+For an in-scope check failure, pass the failed command and relevant evidence
+to the implementer. Reuse the approved plan, make the smallest correction
+and rerun affected focused checks. A change to scope, public contract,
+architecture, a security or data invariant, risk class, or acceptance
+criteria requires the smallest plan revision before further implementation.
+
+Complete a coherent source batch before its targeted checks. Keep final gate
+execution with its assigned owner and leave acceptance pending until required
+gates pass.

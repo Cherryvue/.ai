@@ -10,6 +10,13 @@ Review the requested diff and its direct contracts, callers, consumers, configur
 
 Prefer current source and proved runtime behaviour over inferred intent. Group downstream symptoms under their upstream root cause unless each location independently violates a contract and needs a separate remedy. Do not claim complete correctness beyond the evidence.
 
+Reuse current passing deterministic gates while their files, configuration, and
+environment remain unchanged. Review semantic, business, security, and runtime
+risk that those gates cannot prove; query only unresolved relevant public
+contracts instead of retrieving whole framework catalogs.
+
+Select the matching risk audit in `agent.md` for write determinism, durable consistency, module boundaries or specification compliance. Group related root causes, separate uncertain behavior from confirmed findings, and do not duplicate lint diagnostics.
+
 ## Finding bar
 
 Each finding states:

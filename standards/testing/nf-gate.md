@@ -1,0 +1,7 @@
+## NF architecture, lint, and quality gate
+
+- All source and test files MUST comply with the repository's canonical NF architecture rules, ESLint configuration, formatting, and TypeScript checks. Test presets may exempt `typed-identifier-name` where the canonical NF configuration expressly permits it; do not add ad-hoc suppressions in test files.
+- NF verification is complete only with **zero findings and zero suppressions**. Do not add `eslint-disable`, TypeScript error suppressions, NF suppressions, exclusions, weakened lint rules, or skipped checks to obtain a green result. Fix the underlying source or test violation instead. Configuration cannot disable an individual rule; a local `nf-allow(<rule-id>): <reason>` annotation is the only auditable exception mechanism and requires explicit user authorization.
+- For ordinary code batches, run targeted checks after the coherent source edits. At explicitly requested final acceptance or delivery, and before a backend pull request, run the canonical NF and build gates verbatim. A green targeted test is evidence for its scope, not final acceptance.
+- Compact or incremental diagnostics may guide local remediation but never replace the canonical `nf verify` result with zero findings and zero suppressions. The final-gate owner records that result once it is valid for the scoped change.
+- Report the exact commands actually executed, whether each gate passed, and any environment-dependent gate not executed. Never claim compliance based solely on an unexecuted checklist.
