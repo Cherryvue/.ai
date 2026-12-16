@@ -45,6 +45,7 @@ and responsibilities.
 $write-unit-tests Add coverage for the existing OrderConverter.
 $diagnose-defect Investigate duplicate reservation events. Do not edit code.
 $code-review Review the current branch against main. Findings only.
+$add-subpage-tabled administration/integrations
 ```
 
 Use natural-language requests when the appropriate procedure is obvious. Name only relevant skills; do not invoke every skill as a checklist.
@@ -65,6 +66,7 @@ Use natural-language requests when the appropriate procedure is obvious. Name on
 | [review-tests](skills/review-tests/SKILL.md) | Audit existing or newly added tests | Evidence-backed coverage, assertion, fixture and composition findings |
 | [nf-module-generation](skills/nf-module-generation/SKILL.md) | Create an NF module according to installed capability | Current NF manual composition or verified legacy generator; contract-checked gates |
 | [design-system-module-generation](skills/design-system-module-generation/SKILL.md) | Generate a Design System marker or entity | Previewed artifact with public component contracts |
+| [add-subpage-tabled](skills/add-subpage-tabled/SKILL.md) | Add or extend a frontend table subpage | Routed table with a record side panel and verified interactions |
 | [framework-upgrade](skills/framework-upgrade/SKILL.md) | Upgrade NF or Design System dependencies | Exact-version comparison, compatibility checks and required gates |
 | [validate-deterministic-persistence](skills/validate-deterministic-persistence/SKILL.md) | Changed write intent or persisted-state assertions | Read-only stage and value-provenance audit |
 | [validate-transactional-consistency](skills/validate-transactional-consistency/SKILL.md) | Transaction, retry, concurrency or delivery risk | Read-only durable invariant audit |
@@ -187,7 +189,7 @@ python3 scripts/validate.py
 python3 -m unittest scripts/test_validate.py
 ```
 
-Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the eighteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
+Run from the package root (or invoke `python3 .ai/scripts/validate.py` from the consuming project). This checks the nineteen skill metadata files, contained references, file limits, and task-selected instruction profiles; it does not judge agent compliance or product code. When adding a skill, update the catalog and validator, keep its name and directory aligned, avoid overlapping triggers, and verify installation in a temporary directory.
 
 Benchmark equivalent tasks with the same model, reasoning level and cache conditions before claiming token savings. Compare input, cached and output tokens, tool calls, task correctness and validation outcomes. See the [Codex skills documentation](https://developers.openai.com/codex/skills) for host-specific discovery and invocation details.
 
