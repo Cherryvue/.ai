@@ -8,7 +8,7 @@ SKILLS = frozenset({
     "plan-task", "execute-plan", "implement-feature", "diagnose-defect",
     "fix-defect", "code-review", "simplicity-review", "write-unit-tests",
     "write-integration-tests", "review-tests", "nf-module-generation",
-    "design-system-module-generation", "framework-upgrade",
+    "design-system-module-generation", "add-subpage-tabled", "framework-upgrade",
     "validate-deterministic-persistence", "validate-transactional-consistency",
     "validate-module-boundaries", "validate-specification-compliance",
     "implement-architecture-rule",
@@ -27,6 +27,8 @@ def inside(path: Path, root: Path) -> bool:
 def profile_paths(root: Path, skill: str) -> tuple[Path, ...]:
     """Return only files selected by one task profile."""
     scope = list(COMMON)
+    if skill == "add-subpage-tabled":
+        scope.append("frontend_arch.md")
     if skill in {"write-unit-tests", "write-integration-tests", "review-tests", "validate-deterministic-persistence", "validate-transactional-consistency", "validate-specification-compliance", "implement-architecture-rule"}:
         scope.append("testing.md")
     if skill in {"validate-deterministic-persistence", "validate-transactional-consistency", "validate-module-boundaries", "validate-specification-compliance", "implement-architecture-rule"}:

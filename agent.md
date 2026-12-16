@@ -27,6 +27,7 @@ Load matching scopes only. Use installed skills for procedures; if unavailable, 
 | Using, extending, reviewing, or upgrading a framework dependency | `framework_contracts.md` |
 | Creating an NF module through installed capability or authorized manual composition | `skills/nf-module-generation/SKILL.md` |
 | Generating a Design System module | `skills/design-system-module-generation/SKILL.md` |
+| Creating or extending a table subpage with a record side panel | `skills/add-subpage-tabled/SKILL.md` |
 | Upgrading NF or the Design System | `skills/framework-upgrade/SKILL.md` |
 | Operational responsibility-based classes or their contracts | `responsibility_based_naming.md` |
 | Audit prepared write intent and independent state expectations | `skills/validate-deterministic-persistence/SKILL.md` |
