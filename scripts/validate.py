@@ -17,6 +17,7 @@ COMMON = ("agent.md", "project.md", "framework_contracts.md", "final_simplicity_
 MAX_LINES = 230
 MAX_PROFILE_LINES = 1900
 MAX_PROFILE_WORDS = 8000
+SKILL_FILENAME = "SKILL.md"
 REFERENCE = re.compile(r"`([\w./-]+\.md)`")
 
 
@@ -34,19 +35,13 @@ def profile_paths(root: Path, skill: str) -> tuple[Path, ...]:
     if skill in {"validate-deterministic-persistence", "validate-transactional-consistency", "validate-module-boundaries", "validate-specification-compliance", "implement-architecture-rule"}:
         scope.append("backend_arch.md")
         scope.append("review.md")
-    return tuple(root / name for name in scope) + (root / "skills" / skill / "SKILL.md",)
+    return tuple(root / name for name in scope) + (root / "skills" / skill / SKILL_FILENAME,)
 
 
-def validate(root: Path = ROOT) -> list[str]:
+def validate_skills(root: Path, skill_dir: Path, found: set[str]) -> list[str]:
     errors: list[str] = []
-    root = root.resolve()
-    skill_dir = root / "skills"
-    found = {path.name for path in skill_dir.iterdir() if path.is_dir() or path.is_symlink()}
-    if found != SKILLS:
-        errors.append(f"Skill catalog mismatch: missing={sorted(SKILLS - found)}, extra={sorted(found - SKILLS)}")
-
     for skill in sorted(SKILLS & found):
-        path = skill_dir / skill / "SKILL.md"
+        path = skill_dir / skill / SKILL_FILENAME
         if not inside(path, root) or not path.is_file():
             errors.append(f"Skill escapes package or is missing: {path}")
             continue
@@ -58,22 +53,38 @@ def validate(root: Path = ROOT) -> list[str]:
             if not inside(target, root) or not target.is_file():
                 errors.append(f"Missing or external reference: {path}: {ref}")
 
+    return errors
+
+
+def validate_indexes(root: Path) -> list[str]:
+    errors: list[str] = []
     for name in ("testing.md", "backend_arch.md"):
         path = root / name
         if not path.is_file() or not inside(path, root):
             errors.append(f"Missing instruction index: {path}")
             continue
         for ref in REFERENCE.findall(path.read_text(encoding="utf8")):
-            if ref.startswith("standards/"):
-                target = root / ref
-                if not inside(target, root) or not target.is_file():
-                    errors.append(f"Missing or external reference: {ref}")
+            if not ref.startswith("standards/"):
+                continue
+            target = root / ref
+            if not inside(target, root) or not target.is_file():
+                errors.append(f"Missing or external reference: {ref}")
 
-    files = (root / "agent.md", root / "project.md", *(root / "skills" / name / "SKILL.md" for name in SKILLS))
+    return errors
+
+
+def validate_file_sizes(root: Path) -> list[str]:
+    errors: list[str] = []
+    files = (root / "agent.md", root / "project.md", *(root / "skills" / name / SKILL_FILENAME for name in SKILLS))
     for path in files:
         if path.is_file() and len(path.read_text(encoding="utf8").splitlines()) > MAX_LINES:
             errors.append(f"Instruction file exceeds {MAX_LINES} lines: {path}")
 
+    return errors
+
+
+def validate_profiles(root: Path) -> list[str]:
+    errors: list[str] = []
     for skill in SKILLS:
         paths = profile_paths(root, skill)
         if not all(path.is_file() and inside(path, root) for path in paths):
@@ -84,6 +95,21 @@ def validate(root: Path = ROOT) -> list[str]:
         words = sum(len(content.split()) for content in selected)
         if lines > MAX_PROFILE_LINES or words > MAX_PROFILE_WORDS:
             errors.append(f"Selected profile exceeds budget: {skill} ({lines} lines, {words} words)")
+    return errors
+
+
+def validate(root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    root = root.resolve()
+    skill_dir = root / "skills"
+    found = {path.name for path in skill_dir.iterdir() if path.is_dir() or path.is_symlink()}
+    if found != SKILLS:
+        errors.append(f"Skill catalog mismatch: missing={sorted(SKILLS - found)}, extra={sorted(found - SKILLS)}")
+
+    errors.extend(validate_skills(root, skill_dir, found))
+    errors.extend(validate_indexes(root))
+    errors.extend(validate_file_sizes(root))
+    errors.extend(validate_profiles(root))
     return errors
 
 
