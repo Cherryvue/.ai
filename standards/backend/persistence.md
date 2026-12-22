@@ -14,10 +14,12 @@ forbidden. Migration changes require real PostgreSQL integration coverage for
 forward execution, rollback, checksum validation, history, and concurrent
 runners.
 
-Atomic write boundaries MUST use parameterless `@Transactional()` imported from
-`@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
-`UnitOfWork`. Preserve the optional `UnitOfWork` compatibility API only
-where the installed contract still exposes it.
+Atomic write boundaries MUST use `@Transactional(Connection.name)` imported from
+`@nestjs-cls/transactional`, using the registered named connection that owns the
+write. The decorator, all participating EntityRepositories and outbox operations
+MUST resolve that same CLS transaction host. Do not use the default host or delegate
+to `UnitOfWork`. Preserve the optional `UnitOfWork` compatibility API only where the
+installed contract still exposes it.
 
 Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
 physical models and relationships, updating it whenever a table or foreign key
