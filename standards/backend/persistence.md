@@ -1,5 +1,24 @@
 ### Durable correctness
 
+#### Repository-only database access
+
+Every application and fixture database operation MUST go through the owning
+Repository and EntityRepository. The domain Repository defines the
+application-facing persistence operations. Its implementation delegates database
+work to the EntityRepository, which owns query execution and uses the named
+transaction host designated for a named connection. Controllers, handlers,
+jobs, gateways, responsibility adapters and test fixtures MUST call the
+Repository boundary for reads, mutations, locks, outbox persistence and
+specialized queries. This includes fixture setup and persisted-state readback.
+
+Define specialized SQL inside EntityRepository operations. A permission
+creation adapter such as `drizzle-permission-creator.ts` MUST call the
+permission Repository and leave insertion and execution to the permission
+EntityRepository. Shared SQL helpers may construct expression fragments for an
+EntityRepository with no query execution. Apply the same boundary to native
+repositories, custom join and locking semantics, and transactional outbox writes.
+Liquibase retains ownership of schema migrations and their history.
+
 Reusable code MAY move to `src/common-lib/<area>/domain` or
 `src/common-lib/<area>/adapter` only after at least two real consumers are
 confirmed. Do not promote a one-consumer helper.
