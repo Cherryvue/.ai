@@ -14,10 +14,20 @@ forbidden. Migration changes require real PostgreSQL integration coverage for
 forward execution, rollback, checksum validation, history, and concurrent
 runners.
 
-Atomic write boundaries MUST use parameterless `@Transactional()` imported from
-`@nestjs-cls/transactional`. It MUST be backed by CLS and MUST NOT delegate to
-`UnitOfWork`. Preserve the optional `UnitOfWork` compatibility API only
-where the installed contract still exposes it.
+#### Repository-only database access
+
+Application and fixture reads, writes, locks, outbox records and specialized
+queries MUST go through the owning Repository and EntityRepository. The
+Repository defines the application-facing contract. Its EntityRepository
+owns query execution on the configured connection's transaction host.
+Liquibase owns schema migrations and migration history.
+
+Atomic write boundaries use `@Transactional(Connection.name)` from
+`@nestjs-cls/transactional` for the registered named connection. The decorator,
+participating EntityRepositories and outbox operations MUST share that named
+CLS transaction host. Use `@Transactional()` only for an actual default CLS
+host. Platform Core connections are named. Do not delegate transactions to
+`UnitOfWork`.
 
 Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
 physical models and relationships, updating it whenever a table or foreign key
