@@ -11,9 +11,9 @@
 
 - Use real framework composition, persistence, and collaborators. Do not mock message publishers, HTTP clients, repositories, or other collaborators. Only narrowly scoped output-control spies on real DI-resolved `IdGenerator` and `DatetimeProvider` instances are permitted by default.
 
-- Application emitter integration tests stop at the real `MessagePublisher#send` boundary. Use a call-through spy and do not replace the publisher with a mock.
+- Application emitter integration tests stop at the real `MessageOutboxPublisher#publish` boundary. Use a call-through spy and do not replace the publisher with a mock.
 
-- Event-handler integration tests must exercise that flow through the real messaging path. Publish the complete input event through `MessagePublisher#send` with its production routing key; never invoke the handler's `handle` method directly.
+- Event-handler integration tests must exercise that flow through the real messaging path. Publish the complete input event through `MessageOutboxPublisher#publish` with its production routing key; never invoke the handler's `handle` method directly.
 
 - Event-handler integration tests wait with `waitUntil` for the handler's observable application effect. Use a bounded timeout and never an unconditional delay.
 
