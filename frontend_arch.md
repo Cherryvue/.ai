@@ -18,6 +18,7 @@ Reuse components and tokens before creating equivalents. Do not extract JSX mere
 - Build responsive layouts from small to large viewports. Avoid accidental horizontal scrolling and competing nested scroll owners; reserve absolute positioning for real overlays/anchors.
 - Preserve required actions/data and relationships at every breakpoint. Use semantic HTML and tables for tabular data; do not replace them with inaccessible grids merely for responsiveness.
 - In Cherryvue applications, every record table must open a Design System `SidePanel` for preview on row click or through a named keyboard-accessible control. Use the same panel for supported editing. Keep selection and action controls independent of row activation.
+- For record list geometry, filters, route navigation and verification, follow the application conformance section in `design_system_wms_workflow.md`. Reference AMS Articles and the matching packaged Storybook pattern.
 - Every interactive control has an accessible name, visible focus, keyboard access and meaningful disabled/loading/error state. Icons supplement, never replace, essential meaning. Do not replace native semantics with custom keyboard handling.
 - Use contrast, colour, motion and feedback accessibly; do not rely solely on colour, animation or toast. Respect reduced motion and maintain clear focus order.
 - Keep interfaces compact, information-dense and readable with consistent spacing, hierarchy, labels, empty/loading/error states and safe retry/reload paths.
