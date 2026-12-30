@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Table Subpage"
+  short_description: "Create a routed table page with a record side panel"
+  default_prompt: "$add-subpage-tabled administration/integrations"
