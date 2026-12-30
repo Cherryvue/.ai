@@ -1,24 +1,5 @@
 ### Durable correctness
 
-#### Repository-only database access
-
-Every application and fixture database operation MUST go through the owning
-Repository and EntityRepository. The domain Repository defines the
-application-facing persistence operations. Its implementation delegates database
-work to the EntityRepository, which owns query execution and uses the named
-transaction host designated for a named connection. Controllers, handlers,
-jobs, gateways, responsibility adapters and test fixtures MUST call the
-Repository boundary for reads, mutations, locks, outbox persistence and
-specialized queries. This includes fixture setup and persisted-state readback.
-
-Define specialized SQL inside EntityRepository operations. A permission
-creation adapter such as `drizzle-permission-creator.ts` MUST call the
-permission Repository and leave insertion and execution to the permission
-EntityRepository. Shared SQL helpers may construct expression fragments for an
-EntityRepository with no query execution. Apply the same boundary to native
-repositories, custom join and locking semantics, and transactional outbox writes.
-Liquibase retains ownership of schema migrations and their history.
-
 Reusable code MAY move to `src/common-lib/<area>/domain` or
 `src/common-lib/<area>/adapter` only after at least two real consumers are
 confirmed. Do not promote a one-consumer helper.
@@ -33,12 +14,20 @@ forbidden. Migration changes require real PostgreSQL integration coverage for
 forward execution, rollback, checksum validation, history, and concurrent
 runners.
 
-Atomic write boundaries MUST use `@Transactional(Connection.name)` imported from
-`@nestjs-cls/transactional`, using the registered named connection that owns the
-write. The decorator, all participating EntityRepositories and outbox operations
-MUST resolve that same CLS transaction host. Do not use the default host or delegate
-to `UnitOfWork`. Preserve the optional `UnitOfWork` compatibility API only where the
-installed contract still exposes it.
+#### Repository-only database access
+
+Application and fixture reads, writes, locks, outbox records and specialized
+queries MUST go through the owning Repository and EntityRepository. The
+Repository defines the application-facing contract. Its EntityRepository
+owns query execution on the configured connection's transaction host.
+Liquibase owns schema migrations and migration history.
+
+Atomic write boundaries use `@Transactional(Connection.name)` from
+`@nestjs-cls/transactional` for the registered named connection. The decorator,
+participating EntityRepositories and outbox operations MUST share that named
+CLS transaction host. Use `@Transactional()` only for an actual default CLS
+host. Platform Core connections are named. Do not delegate transactions to
+`UnitOfWork`.
 
 Every persistence project MUST maintain one canonical Mermaid `erDiagram` of
 physical models and relationships, updating it whenever a table or foreign key
