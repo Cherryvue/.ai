@@ -8,18 +8,18 @@ Repository adapters translate storage representations into domain models, and tr
 
 Repository and read-only search operations return data or explicit absence/outcome. They must not mutate durable business state, orchestrate business processes, publish business events, invoke business validators, or manufacture expected application resource exceptions, including through statically resolvable local dependencies. Application consumers own expected validation and error mapping. Technical failures may propagate through the declared Effect error channel or documented persistence mapping; technical read instrumentation remains permitted.
 
-Under current NF contracts, repository methods that return one record which may be absent MUST return `Effect<Option<T>, Error>` using Effect's `Option`; adapters return `Option.some` or `Option.none` and callers handle both cases explicitly. Empty collections remain collections, and nullable fields or optional arguments do not become `Option` without an absent-record boundary.
+Under NF 1.7.1, domain Repository methods for optional records return
+`Promise<Option<T>>` using Effect's `Option`. EntityRepository methods return
+the persisted result or `null` for absence. Repository adapters convert that
+absence to `Option.none`. Empty collections remain collections.
 
-Repository `update` returns `Effect<Option<Model>, Error>`; `deleteById` and `exists` return `Effect<Option<string>, Error>`. `exists` selects the persisted ID; callers consume it inside the effect pipeline with `Option` combinators such as `Option.match`, never by boolean coercion or direct `.value` access. When absence is an error, callers MUST map it inside the pipeline; when the target contract is genuinely optional or nullable, callers MUST use `Option.getOrUndefined` or `Option.getOrNull` rather than inspect the `Option`.
-
-For an existing older repository contract that explicitly declares
-`Promise<Option<T>>` from `fp-ts/Option`, preserve that installed interface.
-Use `O.some` or `O.none` and handle both cases inside `pipe` with
-`throwIfNone` or `fold` when appropriate. For an optional or nullable
-boundary use `O.toUndefined` or `O.toNullable`. Where the legacy contract
-defines these operations, `update` carries a model, and `deleteById` and
-`exists` carry the persisted ID. Do not select this compatibility path for a
-current NF module.
+Repository `update` carries a model, and `deleteById` and `exists` carry the
+persisted ID. Lift calls at the handler boundary with
+`Effect.tryPromise({ try: () => repository.operation(...), catch: ... })`
+or await inside the existing lazy handler. Construct the Promise inside the
+lazy operation so it starts within the correct transaction. Handle both
+`Option` cases explicitly using application error mapping or
+`Option.getOrUndefined` and `Option.getOrNull` for optional output.
 
 pgTable declarations belong in src/<module>/core/adapter/<table>.table.ts. Repositories only query, map storage records, and translate storage failures; handlers own absence mapping, defaults, lifecycle, and access policy. Use `typeof TABLE.$inferSelect` for converter aliases and `InferSelectModel<typeof TABLE>` for implemented row shapes; they are equivalent Drizzle select-row representations, so choose the form the TypeScript position requires without introducing a second contract.
 

@@ -31,3 +31,24 @@ Changing, reviewing, or validating the Cherryvue design-system packages, their r
 
 - Compare the final diff with the before-state and confirm no unrelated work was overwritten. Report changed contracts, actual checks, remaining risks, and any unverified gate briefly.
 - Stop further scans and optional tests once the requested behavior and required gates are satisfied.
+
+## Application conformance
+
+Before implementing a screen, identify its application pattern and inspect the
+installed Cherryvue contract. Use the matching Application Patterns story from
+the same runtime archive. Verify package version, source revision and archive
+digest when a Storybook example guides an application change.
+
+Use the record-list mode of ListPageTemplate for flush geometry and a single
+pinned paginator. Use AppliedFilterBar for explicit Apply and Reset. Keep page
+actions in PageHeader and record editing and preview in SidePanel. Link peer
+collections from Sidebar routes and set the external destination property for
+cross-application actions.
+
+Scaffold new entity lists through the installed tooling. Add affected paths and
+capabilities to the application's browser fixture inventory. Run static
+`cherryvue-ds check` and browser `cherryvue-ds verify` for the scoped routes.
+Use deterministic application-owned fixtures and retain results from desktop,
+portrait and short landscape viewports. Declare genuine capability exceptions
+in the ADR and inventory. Evidence includes source revision, artefact digest,
+route coverage, product findings and setup errors.
